@@ -220,7 +220,7 @@
    cv.style.margin='auto';
    cam.aspect=aspect;cam.updateProjectionMatrix();
    const base=Math.min(mobile?.72:1.6,devicePixelRatio,Math.sqrt((mobile?560000:4200000)/(innerWidth*innerHeight)));
-   r.setPixelRatio(Math.max(.64,base*quality));
+   r.setPixelRatio(Math.max(.52,base*quality));
    if(portrait){r.setPixelRatio(1);r.setSize(1080,1920,false)}
    else r.setSize(innerWidth,innerHeight,false);
    const b=$('#bearing');b.width=Math.round(b.clientWidth*2);b.height=138;
@@ -509,9 +509,9 @@
    if(recorder||portrait||dt>.25||document.hidden||frame<20)return;
    avg=avg?avg*.95+dt*.05:dt;
    if(elapsed<cooldown)return;
-   slow=avg>.038?slow+1:0;fast=avg<.019?fast+1:0;
-   if(slow>26&&quality>.64||fast>210&&quality<1){
-    quality=clamp(quality+(slow>26?-.15:.08),.63,1);cooldown=elapsed+5;fast=slow=0;fit()
+   slow=avg>.028?slow+1:0;fast=avg<.019?fast+1:0;
+   if(slow>14&&quality>.56||fast>210&&quality<1){
+    quality=clamp(quality+(slow>14?-.15:.08),.55,1);cooldown=elapsed+3;fast=slow=0;fit()
    }
  }
  function tick(ms){
@@ -550,14 +550,15 @@
   const touchMove={x:0,y:0},placed=[],bullets=[],sparks=[],npcs=[];
   const lm=c=>new T.MeshLambertMaterial({color:c});
   const bulletMat=new T.MeshBasicMaterial({color:0x7ef2ff}),sparkMat=new T.MeshBasicMaterial({color:0xffd27a});
+  const bulletGeo=new T.SphereGeometry(.075,8,6),sparkGeo=new T.BoxGeometry(.06,.06,.06);
   // Humanoid hero and first-person pulse rifle
-  let hero=CJModels.human(0);scene.add(hero.group);
+  let hero=CJModels.human(0);scene.add(hero.group);window.CJNoMirror=[hero.group];
   const fpGun=CJModels.gun();fpGun.position.set(.28,-.24,-.6);fpGun.visible=false;cam.add(fpGun);
   function setHero(i){
    heroStyle=clamp(i,0,CJModels.HEROES.length-1);
    const old=hero.group;hero=CJModels.human(heroStyle);
    hero.group.position.copy(old.position);hero.group.rotation.copy(old.rotation);
-   scene.remove(old);scene.add(hero.group);say('已装备 · '+hero.style.name,1200)
+   scene.remove(old);scene.add(hero.group);window.CJNoMirror[0]=hero.group;say('已装备 · '+hero.style.name,1200)
   }
   function setView(on){thirdPerson=on;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()}
   // Swinging cottage door with live collision
@@ -597,10 +598,10 @@
     cam.position.set(px,eye+flyAlt+Math.sin(walk)*breath,pz);
     cam.rotation.set(pitch,-yaw,.18*breath*Math.cos(walk*.5),'YXZ');return
    }
-   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=4.2;
-   for(let t=4.2;t>=1.2;t-=.2){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.1)){d=t;break}d=t}
-   cam.position.set(px-sy*d,py+2.15+pitch*.65,pz+cy*d);
-   cam.lookAt(px,py+1.28+Math.sin(pitch)*.6,pz)
+   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=5.8;
+   for(let t=5.8;t>=1.8;t-=.32){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.1)){d=t;break}d=t}
+   cam.position.set(px-sy*d,py+2.25+pitch*.7,pz+cy*d);
+   cam.lookAt(px+sy*1.5,py+1.28+Math.sin(pitch)*.6,pz+cy*1.5)
   }
   function mcTick(dt){const target=doorOpen?-Math.PI/2:0;
    doorAngle+=(target-doorAngle)*(1-Math.exp(-dt*9));doorPivot.rotation.y=doorAngle;
@@ -777,7 +778,7 @@
    if(ammo<=0){reload();return}
    ammo--;fireCooldown=.135;gunKick=.09;
    const dir=new V();cam.getWorldDirection(dir);
-   const b=new T.Mesh(new T.SphereGeometry(.075,8,6),bulletMat);
+   const b=new T.Mesh(bulletGeo,bulletMat);
    b.position.copy(cam.position).addScaledVector(dir,.8);scene.add(b);
    bullets.push({mesh:b,dir:dir.clone(),life:2.4});
    $('#crosshair').style.transform='translate(-50%,-50%) scale(1.4)';
@@ -789,7 +790,7 @@
   }
   function spawnSparks(){
    for(let i=0;i<4;i++){
-    const s=new T.Mesh(new T.BoxGeometry(.06,.06,.06),sparkMat);scene.add(s);
+    const s=new T.Mesh(sparkGeo,sparkMat);scene.add(s);
     sparks.push({mesh:s,life:.34,v:new V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4)})
    }
   }
@@ -809,8 +810,9 @@
     if(s.life<=0){scene.remove(s.mesh);sparks.splice(i,1)}
    }
    for(const n of npcs){
-    n.group.visible=showNpcs&&!bird;
-    if(!n.group.visible)continue;
+    const near=showNpcs&&!bird&&Math.hypot(n.p.x-player.x,n.p.z-player.z)<55;
+    n.group.visible=near;
+    if(!near)continue;
     const [ax,az]=n.path[n.target],dx=ax-n.p.x,dz=az-n.p.z,d=Math.hypot(dx,dz);
     if(d<.8){n.target=(n.target+1)%n.path.length;continue}
     n.p=terrain.step({x:n.p.x,y:n.p.y,z:n.p.z},dx/d*dt*.85,dz/d*dt*.85);
@@ -824,7 +826,7 @@
    const routes=[[[60,142],[60,120],[60,142]],[[79,144],[79,130],[79,144]],[[23.1,40.9],[19.6,33],[23.1,40.9]],[[50,105],[53.78,105],[50,105]]];
    routes.forEach((path,i)=>{
     const h=CJModels.human(i%3),p=terrain.spawn(path[0][0],path[0][1]);
-    h.group.position.set(p.x,p.y,p.z);scene.add(h.group);
+    h.group.position.set(p.x,p.y,p.z);scene.add(h.group);window.CJNoMirror.push(h.group);
     npcs.push({group:h.group,parts:h.parts,p,target:1,path,walk:i})
    })
   }

@@ -130,7 +130,7 @@ const precipitation=(()=>{
      }
    }
  }
- const N=3960
+ const N=mobile?1500:2600
  const flakes=layer(N,`
    varying vec3 params;
    void main(){

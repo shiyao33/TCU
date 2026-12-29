@@ -59,7 +59,7 @@ const climate=(()=>{
  // Independent mirror planes so a raised path and the recessed lake can both reflect.
  const temp=new V(),facing=new V(),shadowDirection=new V();
  function makeSurface(){
-  const target=new T.WebGLRenderTarget(mobile?352:1344,mobile?212:756,{type:!mobile&&r.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType});
+  const target=new T.WebGLRenderTarget(mobile?256:832,mobile?156:468,{type:!mobile&&r.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType});
   return {target,params:{...u,mirrorTex:{value:null},mvp:{value:new T.Matrix4()},strength:{value:0}},key:'',last:-99}
  }
  const lake=makeSurface(),wet=makeSurface();
@@ -186,7 +186,7 @@ const climate=(()=>{
    gl_FragColor=vec4(mix(diffuse,uHaze,1.-exp(-pow(distanceToEye*uDensity,2.))),1.);`);
  const mirror=new T.PerspectiveCamera(),clip=new T.Plane(new V(0,1,0),0);
  function drawMirror(o,height,time,key,fall){
-   if(o.key===key&&time-o.last<.56)return;
+   if(o.key===key&&time-o.last<(o===wet?.12:1.0))return;
    o.key=key;o.last=time;
    mirror.fov=cam.fov;mirror.zoom=cam.zoom;mirror.aspect=cam.aspect;mirror.near=cam.near;mirror.far=cam.far;mirror.updateProjectionMatrix();
    mirror.position.copy(cam.position);mirror.position.y=2*height-cam.position.y;
@@ -194,15 +194,18 @@ const climate=(()=>{
    mirror.lookAt(temp.copy(mirror.position).add(facing));mirror.updateMatrixWorld();
    o.params.mvp.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
    clip.constant=-height-.004;
-   const v=fall.group.visible,grassVisible=shoreline.plants.visible;
-   if(o===wet)shoreline.plants.visible=false;
-   fall.group.visible=cam.visible=false;
-   waters.forEach(w=>w.visible=false);
-   wet.params.mirrorTex.value=null;
-   r.setRenderTarget(o.target);r.clippingPlanes=[clip];
-   r.render(scene,mirror);r.clippingPlanes=[];r.setRenderTarget(null);
-   cam.visible=true;fall.group.visible=v;waters.forEach(w=>w.visible=true);
-   shoreline.plants.visible=grassVisible;
+  const v=fall.group.visible,grassVisible=shoreline.plants.visible;
+  const actors=window.CJNoMirror||[],actorVis=actors.map(a=>a.visible);
+  if(o===wet)shoreline.plants.visible=false;
+  fall.group.visible=cam.visible=false;
+  actors.forEach(a=>a.visible=false);
+  waters.forEach(w=>w.visible=false);
+  wet.params.mirrorTex.value=null;
+  r.setRenderTarget(o.target);r.clippingPlanes=[clip];
+  r.render(scene,mirror);r.clippingPlanes=[];r.setRenderTarget(null);
+  cam.visible=true;fall.group.visible=v;waters.forEach(w=>w.visible=true);
+  actors.forEach((a,i)=>a.visible=actorVis[i]);
+  shoreline.plants.visible=grassVisible;
    wet.params.mirrorTex.value=wet.target.texture;lake.params.mirrorTex.value=lake.target.texture;
  }
  const colors=(a,b,c,d,s,y,w)=>clear.setHex(a).lerp(skyColor.setHex(b),s).lerp(skyColor.setHex(c),y).lerp(skyColor.setHex(d),w);
@@ -244,12 +247,12 @@ const climate=(()=>{
    let d=waters[0].position.distanceTo(cam.position);
    const key=cam.matrixWorld.elements.map(a=>Math.round(a*10000)).join(',')+cam.aspect+' '+cam.zoom+' '+Math.round((s*4+y*2+w)*20);
    const lakeInView=d<49&&frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(waterBounds);
-   lake.params.strength.value=lakeInView?Math.min(1,(49-d)/12):0;
-   wet.params.strength.value=(!bird&&y>.01)?1:0;
-   if(lakeInView)drawMirror(lake,waters[0].position.y,t,key,fall);
-   // Reproject the previous pavement image between captures when also drawing the lake.
-   if(wet.params.strength.value&&(!lakeInView||t-wet.last>.036))
-     drawMirror(wet,Math.max(-.643,Math.min(.185,cam.position.y-.369)),t,key,fall);
+  lake.params.strength.value=lakeInView?Math.min(1,(49-d)/12)*(1-w*.5):0;
+  wet.params.strength.value=(!bird&&y>.01&&w<.35)?1:0;
+  if(lakeInView)drawMirror(lake,waters[0].position.y,t,key,fall);
+  // Reproject the previous pavement image between captures when also drawing the lake.
+  if(wet.params.strength.value&&(!lakeInView||t-wet.last>.12))
+    drawMirror(wet,Math.max(-.643,Math.min(.185,cam.position.y-.369)),t,key,fall);
  }
  return {update};
 })();
