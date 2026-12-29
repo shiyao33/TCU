@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>城建行动 · 天津城建大学</title>
+<title>城建漫游 · 天津城建大学</title>
 <style>
 :root{--pad:clamp(12px,2vw,32px);--gold:#ffda8e;--cyan:#5fe8ff;--glass:rgba(15,32,48,.66);color:#fff;font:14px "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#213743;user-select:none;overflow:hidden}body,button{font-family:inherit}
@@ -30,8 +30,7 @@ h1{margin:0;font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.16em}
 #bearing{width:clamp(210px,26vw,420px);height:64px}
 #bearingdeg{margin-top:-6px;font:700 13px Arial;background:#0e2536cc;border:1px solid #ffffff55;border-radius:14px;padding:2px 12px;letter-spacing:.05em}
 #actions{position:absolute;right:var(--pad);top:calc(var(--pad)*.55 + 44px);display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-items:end}
-#actions button{height:36px;border-radius:18px;padding:0 11px;font-size:12px}
-#actions button:first-child{grid-column:1/-1}
+#actions button{height:34px;border-radius:17px;padding:0 11px;font-size:12px}
 #actions button.active{background:linear-gradient(135deg,#bff6ff,#5fe8ff);color:#102b39;font-weight:700}
 #status{position:absolute;left:var(--pad);top:calc(var(--pad)*.55 + 52px);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:20px;font-size:13px}
 #status b{font-weight:700;color:var(--cyan)}
@@ -45,7 +44,11 @@ h1{margin:0;font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.16em}
 #place{display:flex;flex-direction:column;gap:5px;text-shadow:0 2px 5px #14273699;padding-bottom:6px}
 #place strong{font-size:16px;font-weight:700;letter-spacing:.1em}#place div{display:flex;align-items:center;gap:6px}
 #place svg{color:var(--gold);width:16px}#area{color:#ffffffcf;font-size:11px;letter-spacing:.1em}
-#tips{position:absolute;bottom:calc(var(--pad) + 62px);left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;white-space:nowrap;text-shadow:0 1px 5px #000a}
+#spots{position:absolute;bottom:calc(var(--pad) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:5px;max-width:min(94vw,960px);padding:6px;border-radius:20px;overflow-x:auto;pointer-events:auto;scrollbar-width:none}
+#spots::-webkit-scrollbar{display:none}
+#spots button{height:30px;padding:0 12px;border-radius:15px;font-size:12px;color:#e8f4f8}
+#spots button:hover,#spots button.sel{background:#ffe3ac;color:#1b3342;font-weight:700}
+#tips{position:absolute;bottom:calc(var(--pad) + 48px);left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;white-space:nowrap;text-shadow:0 1px 5px #000a}
 #tips span{display:flex;align-items:center;gap:6px;font-size:12px}
 kbd{font:600 11px Arial;padding:3px 6px;border:1px solid #ffffffa6;border-radius:5px;box-shadow:0 1px 4px #13232630;background:#0c22364a;letter-spacing:.04em}
 #notice{position:absolute;top:20%;left:50%;transform:translate(-50%,-10px);padding:10px 20px;border-radius:30px;opacity:0;transition:all .25s;text-align:center;max-width:86vw}
@@ -111,11 +114,11 @@ kbd{font:600 11px Arial;padding:3px 6px;border:1px solid #ffffffa6;border-radius
 #tbtns button.buildonly{display:none}body.buildmode #tbtns button.buildonly{display:inline-flex}
 #firebtn{position:absolute;right:18px;bottom:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#325e78,#17344a);border:3px solid #b5e8f5;box-shadow:0 4px 22px #0007;pointer-events:auto;touch-action:none;flex-direction:column;font-size:12px;font-weight:700}
 #firebtn b{font-size:28px;line-height:1}
-@media(pointer:coarse),(hover:none){#touch{display:block}#tips{display:none}#buildbar{bottom:210px}#weaponbar{bottom:calc(var(--pad) + 8px);left:44%;padding:6px 11px;gap:9px}#weaponbar .wname{display:none}#weaponbar .ammo{font-size:17px}#loc{bottom:auto;top:calc(var(--pad)*.55 + 100px);left:10px}#mini{width:98px}#place{display:none}#travel{top:calc(var(--pad)*.55 + 205px);left:10px}#status{top:calc(var(--pad)*.55 + 52px);left:10px;padding:5px 10px;font-size:11px}#status .spd{font-size:15px}#wordmark{display:none}#actions{top:calc(var(--pad)*.55 + 42px);right:10px;gap:5px}#actions button{height:32px;padding:0 9px;font-size:11px}#weather{top:calc(var(--pad)*.55);right:10px}#weather button{height:28px;padding:0 7px;font-size:10px}#choices{grid-template-columns:1fr;max-height:40vh}#panelbox{padding:16px}#panelbody{grid-template-columns:repeat(2,1fr)}}
+@media(pointer:coarse),(hover:none){#touch{display:block}#tips{display:none}#spots{display:none}#buildbar{bottom:210px}#weaponbar{bottom:calc(var(--pad) + 8px);left:44%;padding:6px 11px;gap:9px}#weaponbar .wname{display:none}#weaponbar .ammo{font-size:17px}#loc{bottom:auto;top:calc(var(--pad)*.55 + 100px);left:10px}#mini{width:98px}#place{display:none}#travel{top:calc(var(--pad)*.55 + 205px);left:10px}#status{top:calc(var(--pad)*.55 + 52px);left:10px;padding:5px 10px;font-size:11px}#status .spd{font-size:15px}#wordmark{display:none}#actions{top:calc(var(--pad)*.55 + 42px);right:10px;gap:5px}#actions button{height:32px;padding:0 9px;font-size:11px}#weather{top:calc(var(--pad)*.55);right:10px}#weather button{height:28px;padding:0 7px;font-size:10px}#choices{grid-template-columns:1fr;max-height:40vh}#panelbox{padding:16px}#panelbody{grid-template-columns:repeat(2,1fr)}}
 [hidden]{display:none!important}
-@media(max-width:1180px){#tips{bottom:24px;gap:10px}#tips span:last-child{display:none}#bearing{width:210px}}
+@media(max-width:1180px){#tips{bottom:calc(var(--pad) + 48px);gap:10px}#tips span:last-child{display:none}#bearing{width:210px}}
 @media(max-width:955px){#place,#tips{display:none}}
-@media(max-height:610px){#mini{width:86px}#tips{bottom:21px}}
+@media(max-height:610px){#mini{width:86px}#tips{bottom:calc(var(--pad) + 48px)}}
 body.portrait{background:#090d10}.portrait #bearing,.portrait #tips{display:none}
 @media(max-width:1280px){#tips{display:none}#bearing{width:190px}}
 @media(max-width:990px){#bearing{display:none}#bearingwrap{display:none}}
@@ -127,7 +130,7 @@ body.portrait{background:#090d10}.portrait #bearing,.portrait #tips{display:none
 <div id="wordmark">
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M4 35V18l10-5v21m4-1V10l7-5 7 5v23M36 34V15l7 4v16M25 6v26M2 39q10-5 22-1t22-1M6 44q8-4 18-1t17 0"/><path d="M9 21v7m30-7v7" stroke-width="1.4"/></svg>
-<div><h1>城建行动</h1><span>TIANJIN CHENGJIAN UNIVERSITY</span></div></div>
+<div><h1>城建漫游</h1><span>TIANJIN CHENGJIAN UNIVERSITY</span></div></div>
 <div id="bearingwrap"><canvas id="bearing"></canvas><div id="bearingdeg">000°</div></div>
 <div id="weather" class="glass"></div>
 <div id="status" class="glass"><b id="statusmode">步行</b><span class="sep"></span><span class="spd" id="statusspd">0</span><span>km/h</span><span class="sep"></span><span class="alt" id="statusalt">↑ 0m</span></div>
@@ -141,8 +144,9 @@ body.portrait{background:#090d10}.portrait #bearing,.portrait #tips{display:none
 <div id="place"><div><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><strong></strong></div><span id="area"></span></div>
 </div>
 <div id="tips"></div>
-<div id="crosshair"></div>
-<div id="weaponbar"><span class="wname">流光 · 脉冲步枪</span><span class="ammo" id="weaponammo">30 <small>/ 180</small></span><button id="reloadbtn" title="换弹  X">↻ 换弹</button></div>
+<div id="spots" class="glass"></div>
+<div id="crosshair" hidden></div>
+<div id="weaponbar" hidden><span class="wname">流光 · 脉冲步枪</span><span class="ammo" id="weaponammo">30 <small>/ 180</small></span><button id="reloadbtn" title="换弹  X">↻ 换弹</button></div>
 <div id="buildbar" hidden>
 <div id="buildrow"></div>
 <div id="toolrow"></div>
@@ -156,28 +160,26 @@ body.portrait{background:#090d10}.portrait #bearing,.portrait #tips{display:none
 <div id="notice" class="glass"></div>
 <div id="touch">
 <div id="stick"><div id="stickknob"></div></div>
-<button id="nitrobtn"><b>⚡</b>氮气</button>
+<button id="nitrobtn" hidden><b>⚡</b>氮气</button>
 <div id="tbtns">
-<button id="tb-jump"><b>↑</b>跳跃</button><button id="tb-crouch"><b>↓</b>蹲伏</button><button id="tb-fly"><b>✈</b>飞行</button>
-<button id="tb-view"><b>◎</b>人称</button><button id="tb-car"><b>🚗</b>上/下车</button><button id="tb-map"><b>◉</b>俯视</button>
-<button id="tb-build" class="buildonly"><b>▣</b>建造</button><button id="tb-place" class="buildonly"><b>＋</b>放置</button><button id="tb-break" class="buildonly"><b>×</b>拆除</button>
+<button id="tb-jump"><b>↑</b>跳跃</button><button id="tb-crouch" hidden><b>↓</b>蹲伏</button><button id="tb-fly" hidden><b>✈</b>飞行</button>
+<button id="tb-view"><b>◎</b>人称</button><button id="tb-car" hidden><b>🚗</b>上/下车</button><button id="tb-map"><b>◉</b>俯视</button>
+<button id="tb-build" class="buildonly" hidden><b>▣</b>建造</button><button id="tb-place" class="buildonly" hidden><b>＋</b>放置</button><button id="tb-break" class="buildonly" hidden><b>×</b>拆除</button>
 </div>
-<button id="firebtn"><b>◎</b>射击</button>
+<button id="firebtn" hidden><b>◎</b>射击</button>
 </div>
 </div>
 <div id="help" class="glass" hidden>
-<h2>城建行动 · 操作指南</h2><button id="close" aria-label="关闭"></button>
-<p>移动 / 驾驶<kbd>W A S D / 左下摇杆</kbd></p><p>冲刺 / 氮气加速<kbd>Shift / ⚡氮气</kbd></p>
-<p>跳跃 / 起飞 / 上升<kbd>空格 / ↑</kbd></p><p>蹲伏 / 下降<kbd>Z / ↓</kbd></p>
-<p>看向四周<kbd>按住拖动鼠标 / 拖动屏幕</kbd></p><p>射击<kbd>单击画面 / 右下射击键</kbd></p>
-<p>射击 / 换弹<kbd>左键 / 右下射击键 · X</kbd></p><p>第一 / 第三人称<kbd>T / ◎</kbd></p>
-<p>上车 / 开门 / 下车<kbd>E · G</kbd></p><p>人物飞行模式<kbd>Y / ✈飞行</kbd></p>
-<p>俯视 / 步行<kbd>M</kbd></p><p>晴天、晚霞、雨天、雪天、夜晚<kbd>1 – 5</kbd></p>
+<h2>城建漫游 · 校园导览</h2><button id="close" aria-label="关闭"></button>
+<p>校园漫步<kbd>W A S D / 左下摇杆</kbd></p><p>看向四周<kbd>按住拖动鼠标 / 拖动屏幕</kbd></p>
+<p>跳跃 / 快走<kbd>空格 / Shift</kbd></p><p>第一 / 第三人称<kbd>T / ◎</kbd></p>
+<p>推荐景点一键前往<kbd>底部景点条 / 快速前往</kbd></p><p>俯视地图<kbd>M / 点击左下圆形小地图</kbd></p>
+<p>晴天、晚霞、雨天、雪天、夜晚<kbd>1 – 5</kbd></p>
 <p>回到中心湖<kbd>R</kbd></p><p>自由镜头 / 回到步行<kbd>C</kbd></p>
 <p>保存照片 / 录制 WebM<kbd>P / K</kbd></p><p>隐藏界面 / 全屏<kbd>H / F</kbd></p>
-<p>环境音 / 指南<kbd>B / ?</kbd></p><p>建造模式（可选）<kbd>N</kbd></p>
+<p>环境音 / 指南<kbd>B / ?</kbd></p>
 </div>
-<div id="fade"></div><div id="boot"><b>城建行动</b><span>正在布置校园</span></div><div id="error"></div>
+<div id="fade"></div><div id="boot"><b>城建漫游</b><span>正在布置校园</span></div><div id="error"></div>
 <script>
 function showError(e){const el=document.getElementById('error');el.style.display='grid';el.textContent='场景启动遇到问题。请使用支持硬件加速的新版 Chrome 或 Edge 打开。 '+String(e.message||e).slice(0,200)}
 window.addEventListener('error',showError);
@@ -5283,7 +5285,7 @@ window.CJModels=(()=>{
   ['建造体验屋',100,60,0,100,66.4,0,.02],
   ['南门',60,155,1,60,161.17,0,.23],['西门',3.1,48,2,2.11,50.38,1.57,.035],
  ['新操场',19.6,33,.5,23.1,40.9,5.44,.035],['第二食堂',quarter.hall,60,2,quarter.west-.79,60,1.571,.348],
- ['下沉广场',60,47,.1,60.5,52.32,6.23,.112],['图书馆',79,144,4.5,79,151.9,0,.215],
+ ['下沉广场',60,47,.1,60.5,52.32,6.23,.112],['图书馆',79,144,4.5,79,134.5,0,.24],
  ['熙园',67,94,2,66.8,99.43,0,.221],['行知楼',60,142,4.6,60,149.35,0,.273],
  ['现教中心',60,16,4.5,60,27.1,0,.185],['第一食堂',48.7,115,2,48.7,121,0,.204],
  ['林荫道',72.9,68,.5,72.94,65,0,.015],['宿舍区',22.8,76,2,quarter.branch,70,pi,.11],
@@ -5300,6 +5302,12 @@ window.CJModels=(()=>{
  });
  const here=document.createElement('div'),marker=new V();
  here.id='here';$('#pins').prepend(here);
+ // 推荐景点导览条
+ const spotIds=[0,3,1,11,6,5,8,9,7];
+ const spotBtns=spotIds.map(i=>{
+  const b=document.createElement('button');b.textContent=stops[i][0];b.title='前往'+stops[i][0];
+  b.onclick=()=>{b.blur();jump(i)};$('#spots').appendChild(b);return {i,b}
+ });
  function showChoices(show){
    $('#choices').hidden=!show;$('#destinations').setAttribute('aria-expanded',String(show))
  }
@@ -5308,11 +5316,7 @@ window.CJModels=(()=>{
  const data=['晴天','晚霞','雨天','雪天','夜晚'],keys=new Set();
  const modes=data.map((n,i)=>button('#weather','weather'+i,svg(['day','sunset','rain','snow','night'][i])+n,n+'  '+(i+1),()=>choose(i)));
  const mapBtn=button('#actions','mode','◉ 俯视','切换俯视与步行  M',toggle);
- button('#actions','charbtn','👕 角色','选择角色',()=>openPanel('char'));
- button('#actions','carbtn','🚗 载具','车库与发射',()=>openPanel('car'));
- button('#actions','npcbtn','👥 同伴','离线校园同伴',()=>openPanel('npc'));
  const viewBtn=button('#actions','viewbtn','◎ 人称','第三人称 / 第一人称  T',()=>{setView(!thirdPerson)});
- const flyBtn=button('#actions','flybtn','✈ 飞行','人物飞行模式  Y',toggleFlyMode);
  button('#actions','camera','📷 拍照','保存照片  P',photo);
  const soundBtn=button('#actions','audio','🔇 环境音','环境音  B',toggleSound);
  button('#actions','screen','⛶ 全屏','全屏  F',fullscreen);
@@ -5509,11 +5513,10 @@ window.CJModels=(()=>{
    cv.classList.toggle('map-mode',bird)
    cv.classList.toggle('following',following)
     const msg=flying?[['WASD','运镜'],['Q E','升降'],lookHint,['C','返回']]:bird?[['WASD','平移'],['滚轮','缩放'],['右键','旋转'],['双击','落地']]:
-      vehicle?[['WASD','驾驶'],['Shift / ⚡','氮气'],['G','下车'],['E','互动']]:flyMode?[['WASD','飞行'],['空格 / Z','升降'],['Shift','氮气'],['Y','落地']]:
-      [['WASD','移动'],['空格','跳跃'],['左键','射击'],['X','换弹'],['E','上车 / 开门'],['T','人称']];
+      [['WASD','移动'],['空格','跳跃'],['拖动','环视'],['T','人称'],['M','俯视']];
    $('#tips').innerHTML=msg.map(([k,a])=>'<span><kbd>'+k+'</kbd>'+a+'</span>').join('');
    mapBtn.innerHTML=bird?'🚶 返回步行':'◉ 俯视';
-   mapBtn.classList.toggle('active',bird);$('#pins').hidden=!bird;$('#travel').hidden=false;
+   mapBtn.classList.toggle('active',bird);$('#pins').hidden=!bird;$('#travel').hidden=!bird;
    showChoices(false);
    mapBtn.setAttribute('aria-pressed',String(bird))
  }
@@ -5577,7 +5580,6 @@ window.CJModels=(()=>{
     $('#help').hidden=true;cv.focus()
     if(buildMode&&!bird&&!flying){e.preventDefault();if(e.button===2)breakBlock();else placeBlock();return}
     if(!bird&&e.pointerType==='mouse'){
-     if(e.button===0){firing=true;fire()}
      cv.setPointerCapture(e.pointerId);
      drag={x:e.clientX,y:e.clientY,button:e.button,id:e.pointerId};
      return
@@ -5598,7 +5600,6 @@ window.CJModels=(()=>{
  document.addEventListener('mousemove',e=>{
    if(!following||bird||drag||(!locked&&e.target!==cv))return
    if(e.movementX||e.movementY)rotate(e.movementX,e.movementY)
-   if(locked&&firing)fire()
  })
  cv.onwheel=e=>{
    e.preventDefault();
@@ -5632,16 +5633,8 @@ window.CJModels=(()=>{
     if(e.code==='KeyB')toggleSound();if(e.code==='KeyF')fullscreen();
     if(e.code==='Slash')help();if(e.code==='Escape'){releaseLook();showChoices(false);$('#help').hidden=true}
    if(e.code==='KeyT')setView(!thirdPerson);
-   if(e.code==='KeyN')toggleBuild();
-   if(e.code==='KeyX')reload();
-   if(e.code==='KeyY')toggleFlyMode();
-   if(e.code==='KeyZ'){crouch=!crouch;say(crouch?'蹲伏':'站起',700)}
-   if(e.code==='KeyE'&&!flying&&!bird)interact();
-   if(e.code==='KeyQ'&&buildMode)selectTool((toolIndex+1)%toolNames.length);
     if(e.code==='F8')say('坐标 '+player.x.toFixed(2)+', '+player.z.toFixed(2)+' · y '+player.y.toFixed(2),5000);
-    const bm=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-    if(bm&&buildMode)selectBlock(+bm[1]-1);
-    else {const m=/^(?:Digit|Numpad)([12345])$/.exec(e.code);if(m)choose(+m[1]-1)}
+    const m=/^(?:Digit|Numpad)([12345])$/.exec(e.code);if(m)choose(+m[1]-1)
   });
  addEventListener('keyup',e=>keys.delete(e.code));
  const key=(p,n)=>+keys.has(p)-keys.has(n);
@@ -5736,8 +5729,9 @@ window.CJModels=(()=>{
   m.beginPath();m.moveTo(0,-24);m.lineTo(15,17);m.lineTo(0,11);m.lineTo(-15,17);m.closePath();m.strokeStyle='#172f3f';m.lineWidth=8;m.lineJoin='round';m.stroke();m.fillStyle='#ffdd94';m.fill();m.restore();
   m.beginPath();m.arc(180,180,166,0,TAU);m.strokeStyle='#ffffff53';m.lineWidth=2;m.stroke();
   m.textAlign='center';m.font='bold 30px Arial';m.fillStyle='white';m.shadowBlur=6;m.shadowColor='#102737';m.fillText('N',180,45);m.shadowBlur=0;
-  let loc=stops[0],dist=999;
-  for(let spot of stops){let d=Math.hypot(player.x-spot[1],player.z-spot[2]);if(d<dist){dist=d;loc=spot}}
+  let loc=stops[0],locIdx=0,dist=999;
+  stops.forEach((spot,idx)=>{let d=Math.hypot(player.x-spot[1],player.z-spot[2]);if(d<dist){dist=d;loc=spot;locIdx=idx}});
+  for(const {i,b} of spotBtns)b.classList.toggle('sel',i===locIdx);
   const campus=(player.x>=4&&player.x<=94&&player.z>=6&&player.z<=156&&(player.z<=92||player.x>=40));
   if(arrival&&Math.hypot(arrival.x-player.x,arrival.z-player.z)>2.4)arrival=null;
   $('#place strong').textContent=flying?(tracking?'湖畔运镜':orbiting?'环绕镜头':'自由镜头'):bird?'校园全景':arrival?arrival.name:dist<12?loc[0]:campus?'校园步道':player.z>157?'津静公路':Math.abs(player.x)<5?'海泰南北大街':'城建周边';
@@ -5841,7 +5835,7 @@ window.CJModels=(()=>{
    p.legL.rotation.x=sw;p.legR.rotation.x=-sw;
    p.armL.rotation.x=-sw+(jumpY>.01||flyAlt>.2?-.7:0);
    p.armR.rotation.x=buildSwing>0?-1.1:sw+(gunKick>0?-.35:0);
-   fpGun.visible=!thirdPerson&&!bird&&!flying&&!vehicle&&!cinema&&!buildMode;
+   fpGun.visible=false;
    if(fpGun.visible)fpGun.position.set(.28+Math.sin(walk)*.008*amp,-.24-gunKick*.35+Math.sin(walk)*.006*amp,-.6+gunKick);
    if(vehicle){
     const m=vehicle.mesh.position,sy=Math.sin(yaw),cy=Math.cos(yaw);
@@ -6140,7 +6134,7 @@ window.CJModels=(()=>{
   hold('#nitrobtn',()=>{nitro=1},()=>{nitro=0});
   hold('#firebtn',()=>{firing=true;fire()},()=>{firing=false});
   if(location.hash==='#test')window.trip=land;
-  initNpcs();fit();choose(0);hints();requestAnimationFrame(tick);
+  if(location.hash==='#action')initNpcs();fit();choose(0);hints();requestAnimationFrame(tick);
 })();
 </script>
 </body></html>
