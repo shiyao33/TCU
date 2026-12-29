@@ -2,7 +2,7 @@
 
 基于 Three.js 的天津城建大学室外三维漫游，单文件离线可玩，已部署至 GitHub Pages：
 
-- 在线网址：https://shiyao33.github.io/
+- 在线网址：https://shiyao33.github.io/TCU/
 - 离线玩法：直接双击本仓库的 `index.html`（或 `城建漫游.html`），用新版 Chrome / Edge 打开
 
 ## 仓库内容
@@ -30,4 +30,4 @@ WASD 移动、Shift 加速、鼠标/方向键转向、M 俯视地图、1–5 切
 
 ## 发布方式
 
-本仓库为 GitHub Pages 用户站点（main 分支根目录），推送后自动发布；修改后 `git push` 即同步更新线上页面。
+本仓库 `shiyao33/TCU` 已启用 GitHub Pages（main 分支根目录），推送后自动发布；修改后 `git push` 即同步更新 `https://shiyao33.github.io/TCU/`。
