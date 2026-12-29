@@ -5,7 +5,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ['ice.js','shore.js', 'terrain.js', 'climate.js', 'rainfall.js', 'sound.js', 'play.js']
+MODULES = ['ice.js','shore.js', 'terrain.js', 'climate.js', 'rainfall.js', 'sound.js', 'action.js', 'play.js']
 SECTIONS = ['district', 'field', 'station', 'service', 'dining', 'plaza', 'lake']
 SOURCES = ['campus.js', *[n+'.js' for n in SECTIONS], 'city.js','west.js', *MODULES, 'game.html', 'three.min.js',
            'THREE-LICENSE.txt', 'build.py', 'test.cjs','inspect.cjs','routes.cjs','views.cjs','controls.cjs', '说明.md']

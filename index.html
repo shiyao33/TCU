@@ -1,93 +1,124 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>城建漫游 · 天津城建大学</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>城建行动 · 天津城建大学</title>
 <style>
-:root{--pad:clamp(16px,2.6vw,50px);--gold:#ffda8e;--glass:rgba(19,32,39,.6);color:#fff;font:14px "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+:root{--pad:clamp(12px,2vw,32px);--gold:#ffda8e;--cyan:#5fe8ff;--glass:rgba(15,32,48,.66);color:#fff;font:14px "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#213743;user-select:none;overflow:hidden}body,button{font-family:inherit}
 canvas#world,#hud,#fade,#boot,#error{position:fixed;inset:0;width:100%;height:100%;display:block}
 #world{cursor:crosshair;outline:none;touch-action:none}#world.following{cursor:none}#world.map-mode{cursor:grab}#world.map-mode:active{cursor:grabbing}
-#hud{pointer-events:none;background:linear-gradient(#081d314d,transparent 19%,transparent 76%,#07161f6b);transition:opacity .28s}
+#hud{pointer-events:none;background:linear-gradient(#081d3155,transparent 22%,transparent 74%,#07161f77);transition:opacity .28s}
 .hidden #hud{opacity:0;visibility:hidden}.hidden #world{cursor:none}
 #fade{background:#152635;pointer-events:none;opacity:0;transition:opacity .34s}
 #boot,#error{background:radial-gradient(ellipse at top,#345565,#192934);display:grid;place-content:center;justify-items:center;gap:24px;letter-spacing:5px;color:#e7ede9;z-index:20}
 #boot b{font-size:32px}#boot:after{content:'';width:134px;height:1.5px;background:linear-gradient(90deg,transparent,#ffedcd,transparent) no-repeat;animation:sweep 1.1s infinite}
 @keyframes sweep{from{background-position:-134px}to{background-position:134px}}
 #error{display:none;text-align:center;letter-spacing:1px;line-height:2}
-button{border:0;color:inherit;font-size:inherit;pointer-events:auto;cursor:pointer;background:none;transition:background .2s,color .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;white-space:nowrap}
+button{border:0;color:inherit;font-size:inherit;pointer-events:auto;cursor:pointer;background:none;transition:background .2s,color .2s,transform .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0;white-space:nowrap}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}button:hover{background:#ffffff26}
 button svg,#place svg{height:20px;width:20px;stroke-width:1.65;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.glass{background:var(--glass);backdrop-filter:blur(17px) saturate(122%);border:1px solid #ffffff42;box-shadow:0 5px 25px #0d1e2a1c}
-#wordmark{position:absolute;left:var(--pad);top:calc(var(--pad)*.9);display:flex;gap:13px;align-items:center;filter:drop-shadow(0 2px 5px #06162655)}
-#wordmark svg{width:45px;height:47px;color:#fff7dc}
-h1{margin:0;font-size:25px;font-weight:600;line-height:1.1;letter-spacing:.19em}
-#wordmark span{display:block;color:#fff;opacity:.94;font:10px Arial;letter-spacing:.235em;margin-top:7px}
-#weather{position:absolute;right:var(--pad);top:calc(var(--pad)*.9);padding:4px;display:flex;gap:2px;border-radius:40px}
-#weather button{height:36px;border-radius:36px;padding:0 clamp(10px,1.12vw,20px);font-size:13px}
-#weather button[aria-pressed=true]{color:#2f3639;background:linear-gradient(135deg,#fff0c5,#ffdb91);font-weight:700}
-#bearing{width:clamp(210px,26vw,465px);height:69px;position:absolute;top:calc(var(--pad)*.75);left:50%;transform:translateX(-50%);filter:drop-shadow(0 1px 3px #04131a99)}
-#loc{position:absolute;bottom:var(--pad);left:var(--pad);display:flex;align-items:center;gap:17px}
-#mini{border-radius:50%;width:clamp(110px,10.5vw,168px);aspect-ratio:1;border:1px solid #ffffffa6;background:#152b32cc;box-shadow:0 3px 17px #04132147}
-#mini:hover{border-color:var(--gold)}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(125%);border:1px solid #ffffff45;box-shadow:0 5px 22px #06162044}
+#wordmark{position:absolute;left:var(--pad);top:calc(var(--pad)*.55);display:flex;gap:10px;align-items:center;filter:drop-shadow(0 2px 5px #06162655)}
+#wordmark svg{width:36px;height:38px;color:#fff7dc}
+h1{margin:0;font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.16em}
+#wordmark span{display:block;color:#fff;opacity:.9;font:10px Arial;letter-spacing:.2em;margin-top:4px}
+#weather{position:absolute;right:var(--pad);top:calc(var(--pad)*.55);padding:4px;display:flex;gap:2px;border-radius:40px}
+#weather button{height:34px;border-radius:34px;padding:0 clamp(9px,1vw,16px);font-size:12px}
+#weather button[aria-pressed=true]{color:#122b3a;background:linear-gradient(135deg,#b9f4ff,#5fe8ff);font-weight:700}
+#bearingwrap{position:absolute;top:calc(var(--pad)*.5);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 3px #04131a99)}
+#bearing{width:clamp(210px,26vw,420px);height:64px}
+#bearingdeg{margin-top:-6px;font:700 13px Arial;background:#0e2536cc;border:1px solid #ffffff55;border-radius:14px;padding:2px 12px;letter-spacing:.05em}
+#actions{position:absolute;right:var(--pad);top:calc(var(--pad)*.55 + 44px);display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-items:end}
+#actions button{height:36px;border-radius:18px;padding:0 11px;font-size:12px}
+#actions button:first-child{grid-column:1/-1}
+#actions button.active{background:linear-gradient(135deg,#bff6ff,#5fe8ff);color:#102b39;font-weight:700}
+#status{position:absolute;left:var(--pad);top:calc(var(--pad)*.55 + 52px);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:20px;font-size:13px}
+#status b{font-weight:700;color:var(--cyan)}
+#status .spd{font:700 19px Arial;color:#fff;letter-spacing:.03em}
+#status .alt{font:600 12px Arial;color:#d7eef5}
+#status .sep{width:1px;height:18px;background:#ffffff44}
+#loc{position:absolute;left:var(--pad);top:calc(var(--pad)*.55 + 100px);display:flex;align-items:flex-end;gap:12px}
+#mini{border-radius:50%;width:clamp(110px,11vw,148px);aspect-ratio:1;border:2px solid #ffffffaa;background:#152b32cc;box-shadow:0 4px 18px #04132166;position:relative;overflow:hidden}
+#mini:hover{border-color:var(--cyan)}
 #mini canvas{width:100%;height:100%;border-radius:50%}
-#place{display:flex;flex-direction:column;gap:7px;text-shadow:0 2px 5px #14273699}
-#place strong{font-size:18px;font-weight:600;letter-spacing:.13em}#place div{display:flex;align-items:center;gap:6px}
-#place svg{color:var(--gold);width:17px}#area{color:#ffffffcf;font-size:12px;letter-spacing:.12em}
-#actions{display:flex;align-items:center;position:absolute;bottom:var(--pad);right:var(--pad);gap:10px}
-#actions button{border-radius:50px;height:44px;min-width:44px}
-#actions .glass:hover{background:#2d424ccc;color:var(--gold)}
-#actions button:first-child{padding:0 17px}#actions button.active{background:#ffe4af;color:#263538}
-#tips{position:absolute;bottom:calc(var(--pad) + 8px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;white-space:nowrap;text-shadow:0 1px 5px #000a}
-#tips span{display:flex;align-items:center;gap:7px;font-size:13px}
-kbd{font:600 12px Arial;padding:4px 7px;border:1px solid #ffffffa6;border-radius:5px;box-shadow:0 1px 4px #13232630;background:#0c22364a;letter-spacing:.04em}
-#notice{position:absolute;top:18%;left:50%;transform:translate(-50%,-10px);padding:10px 20px;border-radius:30px;opacity:0;transition:all .25s}
+#place{display:flex;flex-direction:column;gap:5px;text-shadow:0 2px 5px #14273699;padding-bottom:6px}
+#place strong{font-size:16px;font-weight:700;letter-spacing:.1em}#place div{display:flex;align-items:center;gap:6px}
+#place svg{color:var(--gold);width:16px}#area{color:#ffffffcf;font-size:11px;letter-spacing:.1em}
+#tips{position:absolute;bottom:calc(var(--pad) + 62px);left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;white-space:nowrap;text-shadow:0 1px 5px #000a}
+#tips span{display:flex;align-items:center;gap:6px;font-size:12px}
+kbd{font:600 11px Arial;padding:3px 6px;border:1px solid #ffffffa6;border-radius:5px;box-shadow:0 1px 4px #13232630;background:#0c22364a;letter-spacing:.04em}
+#notice{position:absolute;top:20%;left:50%;transform:translate(-50%,-10px);padding:10px 20px;border-radius:30px;opacity:0;transition:all .25s;text-align:center;max-width:86vw}
 #notice.on{opacity:1;transform:translate(-50%,0)}
 #pins{position:absolute;inset:0}.pin{position:absolute;border-radius:22px;gap:7px;transform:translate(-50%,-100%);font-size:13px;height:31px;padding:0 12px;background:#172f3fe0;border:1px solid #fff7;box-shadow:0 2px 5px #0c1c2633}
 .pin:before{content:'';width:6px;height:6px;transform:rotate(45deg);background:var(--gold)}.pin:after{content:'';position:absolute;top:100%;height:10px;width:1px;left:50%;background:#ffecb9}
 .pin:hover{background:#ffe1a1;color:#152737}.pin:hover:before{background:#284151}
-#travel{position:absolute;z-index:3;top:calc(var(--pad) + 65px);left:var(--pad);pointer-events:auto}
-#destinations{padding:10px 15px;border-radius:23px;background:#142832dc;gap:10px;font-size:13px}
-#destinations svg{width:16px;height:16px;color:#ffde9c}
-#destinations[aria-expanded=true]{background:#ffe3ac;color:#1b3342}
-#destinations[aria-expanded=true] svg{color:inherit}
+#travel{position:absolute;z-index:3;top:calc(var(--pad)*.55 + 258px);left:var(--pad);pointer-events:auto}
+#destinations{padding:8px 13px;border-radius:20px;background:#142832dc;gap:8px;font-size:12px}
+#destinations svg{width:15px;height:15px;color:var(--cyan)}
+#destinations[aria-expanded=true]{background:#ffe3ac;color:#1b3342}#destinations[aria-expanded=true] svg{color:inherit}
 #choices{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:9px;background:#112532ee;border-radius:17px;max-height:calc(100vh - 230px);overflow-y:auto}
 #choices button{border-radius:10px;padding:9px 12px;font-size:13px;text-align:left;justify-content:start}
 #choices button:hover{background:#ffe3ac;color:#1b3342}
 #here{position:absolute;border-radius:50%;height:12px;width:12px;transform:translate(-50%,-50%);background:#ffc453;border:2px solid white;box-shadow:0 0 0 5px #ffc14c66,0 0 0 6px #262f3080}
-#help{position:absolute;right:var(--pad);bottom:calc(var(--pad) + 60px);border-radius:22px;padding:23px 26px;pointer-events:auto;max-height:72vh;overflow:auto;background:#102633e6;min-width:305px}
-#help h2{font-size:18px;letter-spacing:.09em;margin:0 0 14px}
-#help p{display:flex;align-items:center;justify-content:space-between;gap:28px;color:#e6edf1;margin:9px 0}
-#help kbd{color:var(--gold);border:0;font-size:13px}
-#help button{position:absolute;top:17px;right:16px;padding:6px;border-radius:16px}
-#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
-#crosshair:before,#crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
-#crosshair:before{left:50%;top:0;width:2px;height:22px;margin-left:-1px}
-#crosshair:after{top:50%;left:0;height:2px;width:22px;margin-top:-1px}
-#buildbar{position:absolute;bottom:calc(var(--pad) + 4px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto}
+#crosshair{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 4px #000}
+#crosshair:before{left:50%;top:0;width:2px;height:26px;margin-left:-1px}
+#crosshair:after{top:50%;left:0;height:2px;width:26px;margin-top:-1px}
+#weaponbar{position:absolute;bottom:calc(var(--pad) + 4px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 16px;border-radius:14px;background:#0f2537e0;border:1px solid #ffffff55;box-shadow:0 5px 20px #0006;pointer-events:auto}
+#weaponbar .wname{font-size:12px;color:#d5eef5;letter-spacing:.04em}
+#weaponbar .ammo{font:700 22px Arial;letter-spacing:.02em}
+#weaponbar .ammo small{font-size:13px;color:#9ec4d4;font-weight:400}
+#reloadbtn{padding:6px 10px;border-radius:10px;background:#ffffff22;border:1px solid #ffffff55;font-size:12px}
+#buildbar{position:absolute;bottom:calc(var(--pad) + 66px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto}
 #buildrow{display:flex;gap:5px;padding:6px;border-radius:14px;background:#132634e8;border:2px solid #ffffff66;box-shadow:0 6px 24px #0006}
-#buildrow button{width:44px;height:44px;border-radius:8px;border:2px solid #ffffff55;flex-direction:column;gap:2px;font-size:10px;padding:2px}
+#buildrow button{width:40px;height:40px;border-radius:8px;border:2px solid #ffffff55;flex-direction:column;gap:2px;font-size:10px;padding:2px}
 #buildrow button.sel{border-color:#ffe08a;background:#ffe3ac;color:#1b3342;transform:translateY(-3px)}
-#buildrow button span{width:22px;height:22px;border-radius:3px;border:1px solid #0006;display:block}
+#buildrow button span{width:20px;height:20px;border-radius:3px;border:1px solid #0006;display:block}
 #toolrow{display:flex;gap:5px}
 #toolrow button{padding:5px 11px;border-radius:16px;background:#132634cc;border:1px solid #ffffff55;font-size:12px}
 #toolrow button.sel{background:#ffe3ac;color:#1b3342;font-weight:700}
-#buildhint{font-size:12px;color:#ffe6b3;text-shadow:0 1px 4px #000;letter-spacing:.05em}
+#buildhint{font-size:11px;color:#ffe6b3;text-shadow:0 1px 4px #000;letter-spacing:.04em}
+#panel{position:absolute;inset:0;background:#06152299;display:flex;align-items:center;justify-content:center;pointer-events:auto;z-index:8;padding:16px}
+#panelbox{width:min(720px,96vw);max-height:86vh;overflow:auto;border-radius:22px;background:linear-gradient(140deg,#10283d,#0b1d2c);border:1px solid #ffffff55;box-shadow:0 18px 60px #0009;padding:22px 24px}
+#panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#paneltitle{font-size:20px;font-weight:700;letter-spacing:.08em}
+#panelclose{width:36px;height:36px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff55;font-size:20px}
+#panelsub{font-size:12px;color:#a8cbd8;margin:-8px 0 16px}
+#panelbody{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#ffffff0e;border:1px solid #ffffff30;border-radius:15px;padding:12px;text-align:center;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.card:hover{background:#ffffff1d;transform:translateY(-2px);border-color:var(--cyan)}
+.card.sel{border-color:var(--cyan);background:#5fe8ff22;box-shadow:0 0 0 1px var(--cyan) inset}
+.card .swatch{height:54px;border-radius:10px;margin-bottom:9px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
+.card b{display:block;font-size:14px;margin-bottom:4px}.card small{color:#a8cbd8;font-size:11px}
+#cinema{position:absolute;bottom:calc(var(--pad) + 78px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:18px;background:#0e2235e6;border:1px solid #ffffff55;pointer-events:auto;z-index:6}
+#cinema b{font-size:14px;color:var(--cyan)}
+#cinema button{padding:7px 13px;border-radius:12px;background:#ffffff22;border:1px solid #ffffff55;font-size:12px}
+#help{position:absolute;right:var(--pad);bottom:calc(var(--pad) + 60px);border-radius:22px;padding:20px 24px;pointer-events:auto;max-height:72vh;overflow:auto;background:#102633e6;min-width:300px;z-index:9}
+#help h2{font-size:17px;letter-spacing:.09em;margin:0 0 12px}
+#help p{display:flex;align-items:center;justify-content:space-between;gap:24px;color:#e6edf1;margin:7px 0;font-size:13px}
+#help kbd{color:var(--gold);border:0;font-size:12px}
+#help button{position:absolute;top:15px;right:14px;padding:6px;border-radius:16px}
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
-#stick{position:absolute;left:22px;bottom:28px;width:118px;height:118px;border-radius:50%;background:#10263388;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
-#stickknob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#ffe3accc;border:2px solid #fff;box-shadow:0 2px 8px #0005}
-#tbtns{position:absolute;right:16px;bottom:24px;display:grid;grid-template-columns:repeat(3,52px);gap:8px;pointer-events:auto}
-#tbtns button{width:52px;height:52px;border-radius:14px;background:#132634cc;border:1px solid #ffffff66;font-size:12px;flex-direction:column;line-height:1.25;touch-action:none}
-#tbtns button b{font-size:17px;line-height:1}
-#tbtns button.on{background:#ffe3ac;color:#1b3342}
-@media(pointer:coarse),(hover:none){#touch{display:block}#tips{display:none}#buildbar{bottom:158px}#buildrow button{width:34px;height:38px}#buildrow button span{width:17px;height:17px}}
+#stick{position:absolute;left:20px;bottom:26px;width:112px;height:112px;border-radius:50%;background:#10263388;border:2px solid #ffffff66;pointer-events:auto;touch-action:none}
+#stickknob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#d8faffcc;border:2px solid #fff;box-shadow:0 2px 8px #0005}
+#nitrobtn{position:absolute;left:140px;bottom:56px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7df0ff,#1c9cc4);border:2px solid #d8fbff;box-shadow:0 0 18px #5fe8ff88;pointer-events:auto;touch-action:none;flex-direction:column;font-size:11px;font-weight:700;color:#092736}
+#nitrobtn b{font-size:20px;line-height:1}
+#tbtns{position:absolute;right:16px;bottom:118px;display:grid;grid-template-columns:repeat(3,48px);gap:8px;pointer-events:auto}
+#tbtns button{width:48px;height:48px;border-radius:50%;background:#132634cc;border:1px solid #ffffff66;font-size:10px;flex-direction:column;line-height:1.25;touch-action:none}
+#tbtns button b{font-size:16px;line-height:1}
+#tbtns button.on{background:linear-gradient(135deg,#bff6ff,#5fe8ff);color:#102b39;font-weight:700}
+#tbtns button.buildonly{display:none}body.buildmode #tbtns button.buildonly{display:inline-flex}
+#firebtn{position:absolute;right:18px;bottom:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#325e78,#17344a);border:3px solid #b5e8f5;box-shadow:0 4px 22px #0007;pointer-events:auto;touch-action:none;flex-direction:column;font-size:12px;font-weight:700}
+#firebtn b{font-size:28px;line-height:1}
+@media(pointer:coarse),(hover:none){#touch{display:block}#tips{display:none}#buildbar{bottom:210px}#weaponbar{bottom:calc(var(--pad) + 8px);left:44%;padding:6px 11px;gap:9px}#weaponbar .wname{display:none}#weaponbar .ammo{font-size:17px}#loc{bottom:auto;top:calc(var(--pad)*.55 + 100px);left:10px}#mini{width:98px}#place{display:none}#travel{top:calc(var(--pad)*.55 + 205px);left:10px}#status{top:calc(var(--pad)*.55 + 52px);left:10px;padding:5px 10px;font-size:11px}#status .spd{font-size:15px}#wordmark{display:none}#actions{top:calc(var(--pad)*.55 + 42px);right:10px;gap:5px}#actions button{height:32px;padding:0 9px;font-size:11px}#weather{top:calc(var(--pad)*.55);right:10px}#weather button{height:28px;padding:0 7px;font-size:10px}#choices{grid-template-columns:1fr;max-height:40vh}#panelbox{padding:16px}#panelbody{grid-template-columns:repeat(2,1fr)}}
 [hidden]{display:none!important}
-@media(max-width:1180px){#tips{bottom:24px;gap:10px}#tips span:last-child{display:none}#bearing{width:210px;left:45%}#actions{gap:6px}#loc{gap:10px}#place strong{font-size:16px}}
-@media(max-width:955px){#place,#bearing,#tips{display:none}}
+@media(max-width:1180px){#tips{bottom:24px;gap:10px}#tips span:last-child{display:none}#bearing{width:210px}}
+@media(max-width:955px){#place,#tips{display:none}}
 @media(max-height:610px){#mini{width:86px}#tips{bottom:21px}}
-body.portrait{background:#090d10}.portrait #bearing,.portrait #tips,.portrait #mini{display:none}
-@media(max-width:1280px){#tips{display:none}#bearing{width:190px;left:39%}}
-@media(max-width:990px){#bearing{display:none}}
+body.portrait{background:#090d10}.portrait #bearing,.portrait #tips{display:none}
+@media(max-width:1280px){#tips{display:none}#bearing{width:190px}}
+@media(max-width:990px){#bearing{display:none}#bearingwrap{display:none}}
 </style>
 </head>
 <body>
@@ -96,9 +127,11 @@ body.portrait{background:#090d10}.portrait #bearing,.portrait #tips,.portrait #m
 <div id="wordmark">
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M4 35V18l10-5v21m4-1V10l7-5 7 5v23M36 34V15l7 4v16M25 6v26M2 39q10-5 22-1t22-1M6 44q8-4 18-1t17 0"/><path d="M9 21v7m30-7v7" stroke-width="1.4"/></svg>
-<div><h1>城建漫游</h1><span>TIANJIN CHENGJIAN</span></div></div>
-<canvas id="bearing"></canvas>
+<div><h1>城建行动</h1><span>TIANJIN CHENGJIAN UNIVERSITY</span></div></div>
+<div id="bearingwrap"><canvas id="bearing"></canvas><div id="bearingdeg">000°</div></div>
 <div id="weather" class="glass"></div>
+<div id="status" class="glass"><b id="statusmode">步行</b><span class="sep"></span><span class="spd" id="statusspd">0</span><span>km/h</span><span class="sep"></span><span class="alt" id="statusalt">↑ 0m</span></div>
+<div id="actions"></div>
 <div id="pins" hidden></div>
 <div id="travel" hidden><button id="destinations" class="glass" aria-expanded="false" aria-controls="choices">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M5 12h14M5 20h14"/></svg>快速前往</button>
@@ -108,35 +141,43 @@ body.portrait{background:#090d10}.portrait #bearing,.portrait #tips,.portrait #m
 <div id="place"><div><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><strong></strong></div><span id="area"></span></div>
 </div>
 <div id="tips"></div>
-<div id="crosshair" hidden></div>
+<div id="crosshair"></div>
+<div id="weaponbar"><span class="wname">流光 · 脉冲步枪</span><span class="ammo" id="weaponammo">30 <small>/ 180</small></span><button id="reloadbtn" title="换弹  X">↻ 换弹</button></div>
 <div id="buildbar" hidden>
 <div id="buildrow"></div>
 <div id="toolrow"></div>
 <div id="buildhint">左键放置 · 右键拆除 · 1–9 选方块 · Q 换工具 · N 退出建造</div>
 </div>
-<div id="actions"></div>
-<div id="help" class="glass" hidden>
-<h2>漫游指南</h2><button id="close" aria-label="关闭"></button>
-<p>行走或平移<kbd>W A S D</kbd></p><p>加速<kbd>Shift</kbd></p>
-<p>看向四周<kbd>移动鼠标 / 方向键</kbd></p><p>开始环视 / 释放鼠标<kbd>单击 / Esc</kbd></p>
-<p>俯视 / 步行<kbd>M</kbd></p><p>步行时变焦、俯视时升降<kbd>滚轮</kbd></p><p>在附近落地<kbd>双击地面 / 单击地标</kbd></p>
-<p>晴天、晚霞、雨天、雪天、夜晚<kbd>1 – 5</kbd></p><p>回到中心湖<kbd>R</kbd></p>
-<p>西门宿舍步道<kbd>G</kbd></p><p>自由镜头 / 回到步行<kbd>C</kbd></p><p>镜头下降 / 上升<kbd>Q / E</kbd></p>
-<p>静音录像 / 保存 WebM<kbd>K</kbd></p><p>环绕前方 / 停止<kbd>O</kbd></p><p>中心湖运镜 / 停止<kbd>L</kbd></p><p>竖屏 9∶16<kbd>V</kbd></p><p>景深 · 近 / 中 / 关<kbd>J</kbd></p>
-<p>保存无界面照片<kbd>P</kbd></p><p>隐藏或显示界面<kbd>H</kbd></p><p>全屏<kbd>F</kbd></p><p>环境音<kbd>B</kbd></p><p>漫游指南<kbd>?</kbd></p>
-<p>第三人称 / 第一人称<kbd>T</kbd></p><p>跳跃<kbd>空格</kbd></p><p>开关门 / 使用<kbd>E</kbd></p><p>建造模式<kbd>N</kbd></p><p>选方块 / 换工具<kbd>1 – 9 / Q</kbd></p><p>放置 / 拆除<kbd>左键 / 右键</kbd></p>
-</div>
+<div id="cinema" hidden><b id="cinematime">发射 · 15s</b><button id="cinemaexit">✕ 退出跟拍</button></div>
+<div id="panel" hidden><div id="panelbox">
+<div id="panelhead"><span id="paneltitle"></span><button id="panelclose" aria-label="关闭">✕</button></div>
+<div id="panelsub"></div><div id="panelbody"></div>
+</div></div>
 <div id="notice" class="glass"></div>
 <div id="touch">
 <div id="stick"><div id="stickknob"></div></div>
+<button id="nitrobtn"><b>⚡</b>氮气</button>
 <div id="tbtns">
-<button id="tb-jump"><b>↑</b>跳跃</button><button id="tb-view"><b>◎</b>人称</button><button id="tb-build"><b>▣</b>建造</button>
-<button id="tb-place"><b>＋</b>放置</button><button id="tb-break"><b>×</b>拆除</button><button id="tb-door"><b>▤</b>开门</button>
-<button id="tb-tool"><b>⚒</b>工具</button><button id="tb-map"><b>◉</b>俯视</button><button id="tb-chat"><b>?</b>指南</button>
+<button id="tb-jump"><b>↑</b>跳跃</button><button id="tb-crouch"><b>↓</b>蹲伏</button><button id="tb-fly"><b>✈</b>飞行</button>
+<button id="tb-view"><b>◎</b>人称</button><button id="tb-car"><b>🚗</b>上/下车</button><button id="tb-map"><b>◉</b>俯视</button>
+<button id="tb-build" class="buildonly"><b>▣</b>建造</button><button id="tb-place" class="buildonly"><b>＋</b>放置</button><button id="tb-break" class="buildonly"><b>×</b>拆除</button>
+</div>
+<button id="firebtn"><b>◎</b>射击</button>
 </div>
 </div>
+<div id="help" class="glass" hidden>
+<h2>城建行动 · 操作指南</h2><button id="close" aria-label="关闭"></button>
+<p>移动 / 驾驶<kbd>W A S D / 左下摇杆</kbd></p><p>冲刺 / 氮气加速<kbd>Shift / ⚡氮气</kbd></p>
+<p>跳跃 / 起飞 / 上升<kbd>空格 / ↑</kbd></p><p>蹲伏 / 下降<kbd>Z / ↓</kbd></p>
+<p>看向四周<kbd>按住拖动鼠标 / 拖动屏幕</kbd></p><p>射击<kbd>单击画面 / 右下射击键</kbd></p>
+<p>射击 / 换弹<kbd>左键 / 右下射击键 · X</kbd></p><p>第一 / 第三人称<kbd>T / ◎</kbd></p>
+<p>上车 / 开门 / 下车<kbd>E · G</kbd></p><p>人物飞行模式<kbd>Y / ✈飞行</kbd></p>
+<p>俯视 / 步行<kbd>M</kbd></p><p>晴天、晚霞、雨天、雪天、夜晚<kbd>1 – 5</kbd></p>
+<p>回到中心湖<kbd>R</kbd></p><p>自由镜头 / 回到步行<kbd>C</kbd></p>
+<p>保存照片 / 录制 WebM<kbd>P / K</kbd></p><p>隐藏界面 / 全屏<kbd>H / F</kbd></p>
+<p>环境音 / 指南<kbd>B / ?</kbd></p><p>建造模式（可选）<kbd>N</kbd></p>
 </div>
-<div id="fade"></div><div id="boot"><b>城建漫游</b><span>正在布置校园</span></div><div id="error"></div>
+<div id="fade"></div><div id="boot"><b>城建行动</b><span>正在布置校园</span></div><div id="error"></div>
 <script>
 function showError(e){const el=document.getElementById('error');el.style.display='grid';el.textContent='场景启动遇到问题。请使用支持硬件加速的新版 Chrome 或 Edge 打开。 '+String(e.message||e).slice(0,200)}
 window.addEventListener('error',showError);
@@ -5104,6 +5145,113 @@ const ambience=(()=>{
  return {toggle,step,update}
 })();
 ;
+// ===== 城建行动：程序化角色 / 载具 / 武器模型 =====
+window.CJModels=(()=>{
+ const mat=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+ const glow=c=>new T.MeshBasicMaterial({color:c});
+ const mk=(geo,m,x,y,z,parent)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(parent)parent.add(o);return o};
+ const bx=(w,h,d,m,x,y,z,p)=>mk(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cy=(rt,rb,h,m,x,y,z,p,s)=>mk(new T.CylinderGeometry(rt,rb,h,s||10),m,x,y,z,p);
+ const sp=(r,m,x,y,z,p)=>mk(new T.SphereGeometry(r,10,8),m,x,y,z,p);
+ const HEROES=[
+  {name:'城建学子',desc:'校服 · 双肩包',skin:0xeec29b,hair:0x2c211a,coat:0x2f6fb8,pants:0x26354c,shoe:0x1d242c,accent:0xffd089,pack:true},
+  {name:'报到新生',desc:'卫衣 · 棒球帽',skin:0xf3caa6,hair:0x3b2b22,coat:0xf3f2ec,pants:0x3d5a86,shoe:0xffffff,accent:0xd84848,cap:true},
+  {name:'实验室博士',desc:'白大褂 · 护目镜',skin:0xe6b98f,hair:0x4a3a30,coat:0xf1f5f7,pants:0x3a4b57,shoe:0x232c33,accent:0x59d8e6,lab:true},
+  {name:'赤影先锋',desc:'行动装 · 面罩',skin:0xd64545,hair:0xd64545,coat:0xd64545,pants:0x1b1d24,shoe:0x16181f,accent:0x1b1d24,mask:true},
+  {name:'机甲学员',desc:'装甲 · 能量核心',skin:0xd9b48f,hair:0x24303b,coat:0x26394e,pants:0x1e2a3a,shoe:0x141d27,accent:0x5be4ff,armor:true}
+ ];
+ const CARS=[
+  {name:'青禾 GT',tag:'纯电轿跑 · 氮气极速 224 km/h',body:0x47d2cf,trim:0x1d2b36,spoiler:false},
+  {name:'赤焰 Ultra',tag:'赛道版 · 氮气极速 256 km/h',body:0xf2bf2c,trim:0x17191d,spoiler:true},
+  {name:'晨光轿跑',tag:'校园限定 · 氮气极速 208 km/h',body:0x2f7de0,trim:0x1b2736,spoiler:false}
+ ];
+ function human(style){
+  const s=HEROES[style%HEROES.length],g=new T.Group();
+  const skin=mat(s.skin),coat=mat(s.coat),pants=mat(s.pants),shoe=mat(s.shoe),hair=mat(s.hair),acc=mat(s.accent),dark=mat(0x1d2530);
+  // Tapered torso with rounded shoulders, collar and belt
+  bx(.40,.52,.21,coat,0,1.20,0,g);
+  bx(.36,.20,.19,coat,0,.87,0,g);
+  sp(.105,coat,-.21,1.40,0,g);sp(.105,coat,.21,1.40,0,g);
+  bx(.42,.06,.22,dark,0,.80,0,g);
+  bx(.16,.05,.03,mat(0xdbe4ea),0,1.44,.11,g);
+  cy(.055,.055,.09,skin,0,1.50,0,g,8);
+  // Head with face details
+  sp(.155,skin,0,1.66,0,g);
+  sp(.032,skin,-.155,1.65,0,g);sp(.032,skin,.155,1.65,0,g);
+  if(s.mask){sp(.158,acc,0,1.67,.02,g);bx(.18,.048,.02,glow(0xffffff),-.068,1.69,.145,g);bx(.18,.048,.02,glow(0xffffff),.068,1.69,.145,g)}
+  else{
+   sp(.163,hair,0,1.71,-.025,g);bx(.26,.075,.15,hair,0,1.77,-.025,g);
+   bx(.028,.022,.015,dark,-.055,1.67,.148,g);bx(.028,.022,.015,dark,.055,1.67,.148,g);
+   bx(.045,.012,.012,mat(0x8a5b4b),0,1.58,.15,g)
+  }
+  if(s.cap){cy(.165,.165,.085,acc,0,1.80,0,g,12);bx(.25,.022,.13,acc,0,1.77,.14,g)}
+  if(s.lab){bx(.43,.48,.025,mat(0xf7fafb),0,1.17,.115,g);bx(.28,.055,.035,glow(0x59d8e6),0,1.72,.15,g)}
+  if(s.pack){bx(.29,.38,.14,mat(0x3b4a5e),0,1.22,-.18,g);bx(.08,.22,.025,acc,-.07,1.20,-.26,g)}
+  if(s.armor){bx(.45,.10,.24,acc,0,1.36,0,g);sp(.04,glow(0x5be4ff),0,1.20,.12,g)}
+  // Articulated limbs: thigh + shin, upper arm + forearm
+  const limb=(w,h,d,m,x,y,p)=>{const q=new T.Group();q.position.set(x,y,0);bx(w,h,d,m,0,-h/2,0,q);g.add(q);return q};
+  const legL=limb(.135,.42,.14,pants,-.10,.82),legR=limb(.135,.42,.14,pants,.10,.82);
+  cy(.06,.055,.36,pants,0,-.60,0,legL,8);cy(.06,.055,.36,pants,0,-.60,0,legR,8);
+  bx(.135,.08,.22,shoe,0,-.80,.035,legL);bx(.135,.08,.22,shoe,0,-.80,.035,legR);
+  const armL=limb(.11,.30,.12,coat,-.25,1.40),armR=limb(.11,.30,.12,coat,.25,1.40);
+  cy(.052,.048,.28,coat,0,-.44,0,armL,8);cy(.052,.048,.28,coat,0,-.44,0,armR,8);
+  sp(.05,skin,0,-.59,0,armL);sp(.05,skin,0,-.59,0,armR);
+  return {group:g,parts:{legL,legR,armL,armR},style:s};
+ }
+ function car(style){
+  const s=CARS[style%CARS.length],g=new T.Group();
+  const body=mat(s.body),trim=mat(s.trim),glass=mat(0x20384b,{transparent:true,opacity:.82});
+  bx(1.84,.42,4.15,body,0,.62,0,g);
+  bx(1.72,.3,2.25,body,0,.95,-.2,g);
+  bx(1.56,.34,1.45,glass,0,1.12,-.15,g);
+  bx(1.7,.08,1.9,trim,0,.41,0,g);
+  bx(1.62,.1,.16,mat(0x22262c),0,.55,2.06,g);
+  bx(.34,.1,.05,glow(0xf6fbff),-.58,.68,2.08,g);bx(.34,.1,.05,glow(0xf6fbff),.58,.68,2.08,g);
+  bx(.42,.1,.05,glow(0xff3b3b),-.55,.72,-2.08,g);bx(.42,.1,.05,glow(0xff3b3b),.55,.72,-2.08,g);
+  if(s.spoiler){bx(1.65,.07,.34,trim,0,1.12,-1.86,g);bx(.06,.24,.16,trim,-.62,.98,-1.86,g);bx(.06,.24,.16,trim,.62,.98,-1.86,g)}
+  const wheels=[];
+  const tyre=mat(0x181c20),rim=mat(0xd6dce0);
+  for(const x of [-.92,.92])for(const z of [-1.32,1.32]){
+   const w=cy(.36,.36,.24,tyre,x,.36,z,g,14);w.rotation.z=pi/2;
+   const r=cy(.2,.2,.26,rim,x,.36,z,g,10);r.rotation.z=pi/2;
+   wheels.push(w,r)
+  }
+  return {group:g,wheels,style:s};
+ }
+ function plane(){
+  const g=new T.Group(),w=mat(0xf4f6f8),blue=mat(0x42b7d4),dark=mat(0x2c3d4d),glass=mat(0x24465e);
+  const body=cy(.62,.62,10.4,w,0,1.25,0,g,14);body.rotation.x=pi/2;
+  const nose=sp(.62,w,0,1.25,5.2,g);nose.scale.set(1,1,1.6);
+  bx(13.6,.16,1.9,w,0,1.05,.3,g);
+  bx(.16,2.1,1.8,blue,0,1.95,-4.4,g);
+  bx(4.2,.14,1.1,blue,0,1.4,-4.4,g);
+  bx(1.1,.7,2.4,dark,-1.9,.82,-.6,g);bx(1.1,.7,2.4,dark,1.9,.82,-.6,g);
+  for(let z=-3.4;z<=3.4;z+=.68){bx(.1,.12,.26,glass,-.62,1.48,z,g);bx(.1,.12,.26,glass,.62,1.48,z,g)}
+  return {group:g};
+ }
+ function rocket(){
+  const g=new T.Group(),w=mat(0xf5f7f8),red=mat(0xd93b3b),dark=mat(0x2b3440);
+  cy(.62,.62,8.4,w,0,4.2,0,g,16);
+  const cone=mk(new T.ConeGeometry(.62,1.8,16),red,0,9.3,0,g);
+  cy(.64,.64,.18,dark,0,5.6,0,g,16);cy(.64,.64,.18,dark,0,7.4,0,g,16);
+  for(let i=0;i<4;i++){const f=bx(.12,1.5,.7,red,0,.75,0,g);f.position.set(Math.cos(i*pi/2)*.62,.75,Math.sin(i*pi/2)*.62);f.rotation.y=-i*pi/2}
+  cy(.5,.42,.5,dark,0,.15,0,g,16);
+  const flame=mk(new T.ConeGeometry(.44,2.4,10),glow(0xffa23a),0,-1.1,0,g);flame.rotation.x=pi;
+  return {group:g,flame};
+ }
+ function gun(){
+  const g=new T.Group(),w=mat(0xeef3f6),d=mat(0x1e2936),cyan=glow(0x5fe8ff);
+  bx(.1,.13,.62,w,0,0,-.25,g);
+  bx(.07,.07,.5,d,0,.02,-.7,g);
+  bx(.06,.06,.44,cyan,0,.09,-.4,g);
+  bx(.07,.14,.12,d,0,-.12,-.08,g);
+  bx(.09,.07,.26,w,0,-.07,-.34,g);
+  bx(.03,.04,.06,cyan,0,.02,-.96,g);
+  return g;
+ }
+ return {HEROES,CARS,human,car,plane,rocket,gun};
+})();
+;
 (()=>{
  const icon={
  night:'<path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/>',day:'<circle cx="12" cy="12" r="4"/><path d="M12 1v2.7M12 20.3V23M1 12h2.7M20.3 12H23M4.25 4.25l2 2M17.75 17.75l2 2M4.25 19.75l2-2M17.75 6.25l2-2"/>',
@@ -5156,15 +5304,17 @@ const ambience=(()=>{
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#travel'))showChoices(false)});
  const data=['晴天','晚霞','雨天','雪天','夜晚'],keys=new Set();
  const modes=data.map((n,i)=>button('#weather','weather'+i,svg(['day','sunset','rain','snow','night'][i])+n,n+'  '+(i+1),()=>choose(i)));
- const mapBtn=button('#actions','mode','','切换俯视与步行  M',toggle);
- button('#actions','camera',svg('shot'),'保存照片  P',photo);
- const soundBtn=button('#actions','audio',svg('mute'),'环境音  B',toggleSound);
- button('#actions','screen',svg('expand'),'全屏  F',fullscreen);
-  button('#actions','guide',svg('help'),'漫游指南  ?',help);
-  const viewBtn=button('#actions','viewbtn','◎','第三人称 / 第一人称  T',()=>{thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()});
-  const doorBtn=button('#actions','doorbtn','▤','开关门  E',toggleDoor);
-  const buildBtn=button('#actions','buildbtn','▣','建造模式  N',toggleBuild);
-  $('#actions').querySelectorAll('button').forEach(b=>b.className='glass');
+ const mapBtn=button('#actions','mode','◉ 俯视','切换俯视与步行  M',toggle);
+ button('#actions','charbtn','👕 角色','选择角色',()=>openPanel('char'));
+ button('#actions','carbtn','🚗 载具','车库与发射',()=>openPanel('car'));
+ button('#actions','npcbtn','👥 同伴','离线校园同伴',()=>openPanel('npc'));
+ const viewBtn=button('#actions','viewbtn','◎ 人称','第三人称 / 第一人称  T',()=>{setView(!thirdPerson)});
+ const flyBtn=button('#actions','flybtn','✈ 飞行','人物飞行模式  Y',toggleFlyMode);
+ button('#actions','camera','📷 拍照','保存照片  P',photo);
+ const soundBtn=button('#actions','audio','🔇 环境音','环境音  B',toggleSound);
+ button('#actions','screen','⛶ 全屏','全屏  F',fullscreen);
+ button('#actions','guide','? 指南','漫游指南  ?',help);
+ $('#actions').querySelectorAll('button').forEach(b=>b.className='glass');
  $('#mini').onclick=toggle;$('#close').innerHTML=svg('close');$('#close').onclick=help;
  let dark=0,lastDark=0;let weather=0,change=-1,from=new V(),wx=new V(),to=new V(),bird=false,snap=false,tipTimer;
  let player=terrain.spawn(...start),yaw=start[2],pitch=start[3],eye=player.y+.369,arrival=null;
@@ -5215,7 +5365,7 @@ const ambience=(()=>{
  function cameraKey(k){
    if(k==='KeyK'){recordClip();return}
    if(recorder&&k==='KeyV'){say('请先按 K 结束录制');return}
-   if(k==='KeyG')jump(15);
+   if(k==='KeyG')exitVehicleOrCinema();
    if(k==='KeyC'){free(!flying);say(flying?'自由镜头 · Q 降 E 升 · O 环绕':'已回到步行位置')}
    if(k==='KeyV'){
      if(bird)toggle();portrait=!portrait;fit();say(portrait?'竖屏 · 9∶16':'横屏取景')
@@ -5342,7 +5492,7 @@ const ambience=(()=>{
  function help(){showChoices(false);releaseLook();$('#help').hidden=!$('#help').hidden}
  function fullscreen(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('可按 F11 切换全屏'))}
  function toggleSound(){
-   const state=ambience.toggle();soundBtn.innerHTML=svg(state?'volume':'mute');
+   const state=ambience.toggle();soundBtn.innerHTML=state?'🔊 环境音':'🔇 环境音';
    soundBtn.setAttribute('aria-pressed',String(state));say(state?'环境音已开启':'已静音')
  }
  function photo(){snap=true}
@@ -5352,14 +5502,15 @@ const ambience=(()=>{
    a.href=cv.toDataURL('image/png');a.click();say('已拍摄 · '+data[weather])
  }
  function hints(){
-   const lookHint=following?['Esc','释放鼠标']:['单击','鼠标环视']
+   const lookHint=['拖动','环视']
    cv.classList.toggle('map-mode',bird)
    cv.classList.toggle('following',following)
     const msg=flying?[['WASD','运镜'],['Q E','升降'],lookHint,['C','返回']]:bird?[['WASD','平移'],['滚轮','缩放'],['右键','旋转'],['双击','落地']]:
-      [['WASD','移动'],['空格','跳跃'],[thirdPerson?'T 第三人称':'T 第一人称','视角'],['N','建造'],['M','俯视']];
+      vehicle?[['WASD','驾驶'],['Shift / ⚡','氮气'],['G','下车'],['E','互动']]:flyMode?[['WASD','飞行'],['空格 / Z','升降'],['Shift','氮气'],['Y','落地']]:
+      [['WASD','移动'],['空格','跳跃'],['左键','射击'],['X','换弹'],['E','上车 / 开门'],['T','人称']];
    $('#tips').innerHTML=msg.map(([k,a])=>'<span><kbd>'+k+'</kbd>'+a+'</span>').join('');
-   mapBtn.innerHTML=bird?svg('walk')+'返回步行':svg('map')+'俯视';
-   mapBtn.classList.toggle('active',bird);$('#pins').hidden=$('#travel').hidden=!bird;
+   mapBtn.innerHTML=bird?'🚶 返回步行':'◉ 俯视';
+   mapBtn.classList.toggle('active',bird);$('#pins').hidden=!bird;$('#travel').hidden=false;
    showChoices(false);
    mapBtn.setAttribute('aria-pressed',String(bird))
  }
@@ -5420,11 +5571,12 @@ const ambience=(()=>{
    try{cv.requestPointerLock()?.catch(limitedLook)}catch{limitedLook()}
  }
   cv.onpointerdown=e=>{
-    if(locked)return
     $('#help').hidden=true;cv.focus()
     if(buildMode&&!bird&&!flying){e.preventDefault();if(e.button===2)breakBlock();else placeBlock();return}
     if(!bird&&e.pointerType==='mouse'){
-     if(e.button===0)startLook()
+     if(e.button===0){firing=true;fire()}
+     cv.setPointerCapture(e.pointerId);
+     drag={x:e.clientX,y:e.clientY,button:e.button,id:e.pointerId};
      return
    }
    cv.setPointerCapture(e.pointerId)
@@ -5438,10 +5590,12 @@ const ambience=(()=>{
    if(drag.button===2){orbit+=dx*.005;tilt=clamp(tilt+dy*.004,.36,1.568)}
    else {const f=1.35*radius/innerHeight;pan(-dx*f,-dy*f/Math.sin(tilt))}
  }
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null}
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null;firing=false}
+ addEventListener('mouseup',()=>{firing=false});
  document.addEventListener('mousemove',e=>{
    if(!following||bird||drag||(!locked&&e.target!==cv))return
    if(e.movementX||e.movementY)rotate(e.movementX,e.movementY)
+   if(locked&&firing)fire()
  })
  cv.onwheel=e=>{
    e.preventDefault();
@@ -5474,10 +5628,13 @@ const ambience=(()=>{
    }
     if(e.code==='KeyB')toggleSound();if(e.code==='KeyF')fullscreen();
     if(e.code==='Slash')help();if(e.code==='Escape'){releaseLook();showChoices(false);$('#help').hidden=true}
-    if(e.code==='KeyT'){thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()}
-    if(e.code==='KeyN')toggleBuild();
-    if(e.code==='KeyE'&&!flying&&!bird)toggleDoor();
-    if(e.code==='KeyQ'&&buildMode)selectTool((toolIndex+1)%toolNames.length);
+   if(e.code==='KeyT')setView(!thirdPerson);
+   if(e.code==='KeyN')toggleBuild();
+   if(e.code==='KeyX')reload();
+   if(e.code==='KeyY')toggleFlyMode();
+   if(e.code==='KeyZ'){crouch=!crouch;say(crouch?'蹲伏':'站起',700)}
+   if(e.code==='KeyE'&&!flying&&!bird)interact();
+   if(e.code==='KeyQ'&&buildMode)selectTool((toolIndex+1)%toolNames.length);
     if(e.code==='F8')say('坐标 '+player.x.toFixed(2)+', '+player.z.toFixed(2)+' · y '+player.y.toFixed(2),5000);
     const bm=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if(bm&&buildMode)selectBlock(+bm[1]-1);
@@ -5486,7 +5643,7 @@ const ambience=(()=>{
  addEventListener('keyup',e=>keys.delete(e.code));
  const key=(p,n)=>+keys.has(p)-keys.has(n);
   function motion(dt){
-    const side=clamp(key('KeyD','KeyA')+touchMove.x,-1,1),front=clamp(key('KeyW','KeyS')+touchMove.y,-1,1),go=Math.hypot(side,front),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
+    const side=clamp(key('KeyD','KeyA')+touchMove.x,-1,1),front=clamp(key('KeyW','KeyS')+touchMove.y,-1,1),go=Math.hypot(side,front),run=keys.has('ShiftLeft')||keys.has('ShiftRight')||nitro>0;
    const horiz=key('ArrowRight','ArrowLeft'),vert=key('ArrowUp','ArrowDown');
    if(bird){
     radius+=(zoom-radius)*(1-Math.exp(-dt*12));
@@ -5495,31 +5652,35 @@ const ambience=(()=>{
     pan(side*rate,-front*rate);
     cam.position.set(-Math.sin(orbit)*Math.cos(tilt),Math.sin(tilt),Math.cos(orbit)*Math.cos(tilt)).multiplyScalar(radius).add(focus);
     cam.rotation.set(-tilt,-orbit,0,'YXZ')
-   }else{
+   }else if(flying){dolly(dt,side,front,run,horiz,vert)}
+   else if(vehicle||cinema){driveTick(dt,side,front,run,horiz,vert)}
+   else{
     if(cam.zoom!==lens){
       cam.zoom=T.MathUtils.damp(cam.zoom,lens,16,dt);
       if(Math.abs(cam.zoom-lens)<.001)cam.zoom=lens;
       cam.updateProjectionMatrix()
     }
-    if(flying)return dolly(dt,side,front,run,horiz,vert);
     yaw+=1.72*dt*horiz/lens;pitch=clamp(pitch+dt*1.34*vert/lens,-1.51,1.51);
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
-    speed+=((go?(run?1.69:.517):0)-speed)*(1-Math.exp(-dt*16));
-    const old=player;
-    if(go){
+    if(flyMode){flyPlayerTick(dt,side,front,run,vert)}
+    else{
+     speed+=((go?(run?2.1:crouch?.28:.62):0)-speed)*(1-Math.exp(-dt*16));
+     const old=player;
+     if(go){
       const step=dt*speed/go;
       player=terrain.step({x:old.x,y:old.y+jumpY,z:old.z},step*(cos*side+sin*front),step*(sin*side-cos*front));
       player.y-=jumpY;
       player.x=clamp(player.x,-35,121);player.z=clamp(player.z,-20,178)
+     }
+     mcJump(dt);
+     const delta=Math.hypot(player.x-old.x,player.z-old.z);
+     walk+=delta*(run?12.3:18.2);
+     if(walk-lastStep>pi){lastStep=walk;snowTrail.stamp();ambience.step(wx.y,wx.z,run)}
+     breath+=((delta>.0002?.006:0)-breath)*(1-Math.exp(-dt*15));
+     eye+=(player.y+(crouch?.95:1.55)+jumpY-eye)*(1-Math.exp(-dt*19))
     }
-    mcJump(dt);
-    const delta=Math.hypot(player.x-old.x,player.z-old.z);
-    walk+=delta*(run?12.3:18.2);
-    if(walk-lastStep>pi){lastStep=walk;snowTrail.stamp();ambience.step(wx.y,wx.z,run)}
-    breath+=((delta>.0002?.006:0)-breath)*(1-Math.exp(-dt*15));
-    eye+=(player.y+.369-eye)*(1-Math.exp(-dt*19));
-    mcCamera(eye,breath,walk)
    }
+   mcCamera(eye,breath,walk);
    cam.updateMatrixWorld()
  }
  // Mini-map drawn from the actual road and building footprints.
@@ -5560,8 +5721,9 @@ const ambience=(()=>{
    if(i%9===0){b.font='bold 24px Microsoft YaHei';b.fillText(labels[((i/9)%8+8)%8],x,41)}
    b.fillRect(x-1,56,2,i%3?8:14);
   }
-  b.globalAlpha=1;b.fillStyle='#ffe2a1';b.beginPath();b.moveTo(0,73);b.lineTo(-8,87);b.lineTo(8,87);b.fill();
+  b.globalAlpha=1;b.fillStyle='#5fe8ff';b.beginPath();b.moveTo(0,73);b.lineTo(-8,87);b.lineTo(8,87);b.fill();
   b.restore();
+  $('#bearingdeg').textContent=Math.round(((360-a)%360+360)%360)+'°';
   const m=minimap;m.clearRect(0,0,360,360);m.save();m.translate(180,180);
   const ratio=bird?1.46:10.5,pt=bird?focus:flying?rig:player;
   m.globalAlpha=.84;m.scale(ratio,ratio);m.translate(-pt.x,-pt.z);m.drawImage(chart,-49,-37,185,232);m.restore();
@@ -5577,6 +5739,12 @@ const ambience=(()=>{
   if(arrival&&Math.hypot(arrival.x-player.x,arrival.z-player.z)>2.4)arrival=null;
   $('#place strong').textContent=flying?(tracking?'湖畔运镜':orbiting?'环绕镜头':'自由镜头'):bird?'校园全景':arrival?arrival.name:dist<12?loc[0]:campus?'校园步道':player.z>157?'津静公路':Math.abs(player.x)<5?'海泰南北大街':'城建周边';
   $('#area').textContent=flying?'C 返回步行 · V 竖屏':bird?'俯视 · 点击地标前往':campus?'天津城建大学':'天津 · 西青区';
+  const boosting=keys.has('ShiftLeft')||keys.has('ShiftRight')||nitro>0;
+  const kmh=vehicle?Math.abs(vehicle.speed*3.6):flyMode?Math.abs(flySpeed*3.6):speed*3.6*7;
+  $('#statusmode').textContent=cinema?(cinema.kind==='rocket'?'发射':'起飞跟拍'):vehicle?(vehicle.kind==='plane'?'飞行':'驾驶'):flyMode?'飞行':crouch?'蹲伏':boosting?'冲刺':'步行';
+  $('#statusspd').textContent=Math.round(clamp(kmh,0,360));
+  $('#statusalt').textContent='↑ '+Math.max(0,Math.round((vehicle?vehicle.mesh.position.y:player.y+jumpY+flyAlt)-terrain.groundAt(player.x,player.z)))+'m';
+  $('#weaponammo').innerHTML=ammo+' <small>/ '+reserve+'</small>';
   if(bird){
     marker.set(player.x,player.y+.15,player.z).project(cam);
     here.hidden=Math.max(Math.abs(marker.x),Math.abs(marker.y),Math.abs(marker.z))>1;
@@ -5622,7 +5790,7 @@ const ambience=(()=>{
    if(frame===1)$('#boot').remove();
    requestAnimationFrame(tick)
  }
-  // ===== Minecraft-style gameplay layer =====
+  // ===== 城建行动玩法层（含可选建造模式） =====
   const blockTypes=[
    ['草方块',0x6fa84b],['石砖',0x9aa4a6],['木板',0xb9864f],['红砖',0xa5563f],
    ['玻璃',0x8ec8d6],['混凝土',0xd8d5c8],['沙子',0xe2cf9a],['树叶',0x477f4a],['萤石',0xffe491]
@@ -5630,19 +5798,22 @@ const ambience=(()=>{
   const toolNames=['徒手','木镐','石斧','铁锤'];
   let thirdPerson=true,jumpY=0,jumpVel=0,buildMode=false,selectedBlock=0,toolIndex=0;
   let doorOpen=false,doorAngle=0,buildSwing=0;
-  const touchMove={x:0,y:0},placed=[];
+  let heroStyle=0,crouch=false,flyMode=false,flyAlt=0,flySpeed=0,nitro=0;
+  let ammo=30,reserve=180,reloading=0,fireCooldown=0,gunKick=0,firing=false;
+  let vehicle=null,cinema=null,showNpcs=true;
+  const touchMove={x:0,y:0},placed=[],bullets=[],sparks=[],npcs=[];
   const lm=c=>new T.MeshLambertMaterial({color:c});
-  // Blocky third-person character
-  const avatar=new T.Group();
-  const avBox=(w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),lm(c));m.position.set(x,y,z);m.castShadow=true;avatar.add(m);return m};
-  const avLimb=(w,h,d,c,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);
-   const m=new T.Mesh(new T.BoxGeometry(w,h,d),lm(c));m.position.y=-h/2;m.castShadow=true;g.add(m);avatar.add(g);return g};
-  avBox(.17,.17,.17,0xe8bd93,0,.385,0);avBox(.178,.055,.178,0x3b2a1e,0,.478,0);
-  avBox(.20,.21,.11,0x3b8fd4,0,.215,0);
-  const legL=avLimb(.078,.15,.085,0x2b456b,-.052,.15,0),legR=avLimb(.078,.15,.085,0x2b456b,.052,.15,0);
-  const armL=avLimb(.072,.19,.078,0xe8bd93,-.136,.315,0),armR=avLimb(.072,.19,.078,0xe8bd93,.136,.315,0);
-  avBox(.074,.055,.078,0x3b8fd4,-.136,.225,0);avBox(.074,.055,.078,0x3b8fd4,.136,.225,0);
-  scene.add(avatar);
+  const bulletMat=new T.MeshBasicMaterial({color:0x7ef2ff}),sparkMat=new T.MeshBasicMaterial({color:0xffd27a});
+  // Humanoid hero and first-person pulse rifle
+  let hero=CJModels.human(0);scene.add(hero.group);
+  const fpGun=CJModels.gun();fpGun.position.set(.28,-.24,-.6);fpGun.visible=false;cam.add(fpGun);
+  function setHero(i){
+   heroStyle=clamp(i,0,CJModels.HEROES.length-1);
+   const old=hero.group;hero=CJModels.human(heroStyle);
+   hero.group.position.copy(old.position);hero.group.rotation.copy(old.rotation);
+   scene.remove(old);scene.add(hero.group);say('已装备 · '+hero.style.name,1200)
+  }
+  function setView(on){thirdPerson=on;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()}
   // Swinging cottage door with live collision
   const doorPivot=new T.Group();doorPivot.position.set(99.4,0,62.5);
   const doorMesh=new T.Mesh(new T.BoxGeometry(1.18,1.76,.1),lm(0xb07a48));doorMesh.position.set(.59,.93,0);doorMesh.castShadow=true;doorPivot.add(doorMesh);
@@ -5654,29 +5825,41 @@ const ambience=(()=>{
    doorOpen=!doorOpen;terrain.setBlockEnabled(doorId,!doorOpen);say(doorOpen?'门已打开':'门已关闭',1000)
   }
   function mcJump(dt){
-   if(keys.has('Space')&&jumpY<=.001&&!flying&&!bird)jumpVel=2.85;
+   if(keys.has('Space')&&jumpY<=.001&&!flying&&!bird&&!vehicle&&!flyMode)jumpVel=2.85;
    if(jumpY>0||jumpVel>0){jumpVel-=8.6*dt;jumpY=Math.max(0,jumpY+jumpVel*dt);if(jumpY===0)jumpVel=0}
   }
   function mcCamera(eye,breath,walk){
-   const px=player.x,py=player.y+jumpY,pz=player.z;
-   avatar.position.set(px,py,pz);avatar.rotation.y=-yaw;avatar.visible=thirdPerson&&!bird&&!flying;
-   const amp=clamp(speed/.52,0,1.4),sw=Math.sin(walk)*amp*.72;
-   legL.rotation.x=sw;legR.rotation.x=-sw;
-   armL.rotation.x=-sw+(jumpY>.01?-.75:0);
-   armR.rotation.x=buildSwing>0?-1.1:sw;
-   if(!thirdPerson){
-    cam.position.set(px,eye+jumpY+Math.sin(walk)*breath,pz);
-    cam.rotation.set(pitch,-yaw,.34*breath*Math.cos(walk*.5),'YXZ');return
+   const px=player.x,py=player.y+jumpY+flyAlt,pz=player.z;
+   hero.group.position.set(px,py,pz);hero.group.rotation.y=-yaw;
+   hero.group.visible=thirdPerson&&!bird&&!flying&&!vehicle&&!cinema;
+   hero.group.scale.y=crouch?.8:1;
+   const amp=clamp(speed/.62,0,1.5),sw=Math.sin(walk)*amp*.62,p=hero.parts;
+   p.legL.rotation.x=sw;p.legR.rotation.x=-sw;
+   p.armL.rotation.x=-sw+(jumpY>.01||flyAlt>.2?-.7:0);
+   p.armR.rotation.x=buildSwing>0?-1.1:sw+(gunKick>0?-.35:0);
+   fpGun.visible=!thirdPerson&&!bird&&!flying&&!vehicle&&!cinema&&!buildMode;
+   if(fpGun.visible)fpGun.position.set(.28+Math.sin(walk)*.008*amp,-.24-gunKick*.35+Math.sin(walk)*.006*amp,-.6+gunKick);
+   if(vehicle){
+    const m=vehicle.mesh.position,sy=Math.sin(yaw),cy=Math.cos(yaw);
+    if(!thirdPerson){cam.position.set(m.x-sy*.2,m.y+1.55,m.z-cy*.2);cam.rotation.set(pitch,-yaw,0,'YXZ')}
+    else{const d=vehicle.kind==='plane'?9.5:5.6,h=vehicle.kind==='plane'?3.8:2.5;
+     cam.position.set(m.x-sy*d,m.y+h,m.z-cy*d);cam.lookAt(m.x+sy*4,m.y+1.1,m.z+cy*4)}
+    return
    }
-   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=2.4;
-   for(let t=2.4;t>=.9;t-=.18){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.08)){d=t;break}d=t}
-   cam.position.set(px-sy*d,py+.88+pitch*.45,pz+cy*d);
-   cam.lookAt(px,py+.34+Math.sin(pitch)*.28,pz)
+   if(cinema)return;
+   if(!thirdPerson){
+    cam.position.set(px,eye+flyAlt+Math.sin(walk)*breath,pz);
+    cam.rotation.set(pitch,-yaw,.18*breath*Math.cos(walk*.5),'YXZ');return
+   }
+   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=4.2;
+   for(let t=4.2;t>=1.2;t-=.2){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.1)){d=t;break}d=t}
+   cam.position.set(px-sy*d,py+2.15+pitch*.65,pz+cy*d);
+   cam.lookAt(px,py+1.28+Math.sin(pitch)*.6,pz)
   }
-  function mcTick(dt){
-   const target=doorOpen?-Math.PI/2:0;
+  function mcTick(dt){const target=doorOpen?-Math.PI/2:0;
    doorAngle+=(target-doorAngle)*(1-Math.exp(-dt*9));doorPivot.rotation.y=doorAngle;
-   if(buildSwing>0)buildSwing=Math.max(0,buildSwing-dt)
+   if(buildSwing>0)buildSwing=Math.max(0,buildSwing-dt);
+   actionTick(dt)
   }
   // Building toolbar and block placement
   const buildRow=$('#buildrow'),toolRow=$('#toolrow');
@@ -5694,7 +5877,7 @@ const ambience=(()=>{
    [...toolRow.children].forEach((b,k)=>b.classList.toggle('sel',k===toolIndex));say('工具 · '+toolNames[toolIndex],850)}
   function toggleBuild(){
    if(!buildMode){if(bird)toggle();if(flying)free(false);releaseLook()}
-   buildMode=!buildMode;$('#buildbar').hidden=!buildMode;$('#crosshair').hidden=!buildMode;
+   buildMode=!buildMode;$('#buildbar').hidden=!buildMode;document.body.classList.toggle('buildmode',buildMode);
    if(buildMode){selectBlock(selectedBlock);selectTool(toolIndex);say('建造模式 · 左键放方块 / 右键拆方块 · 1–9 选材质 · Q 换工具 · N 退出')}
    else say('已退出建造模式');hints()
   }
@@ -5727,27 +5910,232 @@ const ambience=(()=>{
   }}catch{}
   [...buildRow.children].forEach((b,k)=>b.classList.toggle('sel',k===0));
   [...toolRow.children].forEach((b,k)=>b.classList.toggle('sel',k===0));
+  // ===== Action systems: vehicles, flight, shooting, cinema, companions =====
+  const hex=c=>'#'+c.toString(16).padStart(6,'0');
+  function toggleFlyMode(){
+   if(bird||flying||vehicle||cinema)return say('请先退出载具或镜头模式');
+   flyMode=!flyMode;flyAlt=flyMode?1.6:0;jumpY=0;jumpVel=0;
+   flyBtn.classList.toggle('active',flyMode);
+   say(flyMode?'飞行模式 · 空格上升 / Z 下降 · Y 落地':'已落地',1200);hints()
+  }
+  function flyPlayerTick(dt,side,front,boost){
+   const sin=Math.sin(yaw),cos=Math.cos(yaw),rate=(boost?17:8.5)*dt;
+   player.x=clamp(player.x+rate*(cos*side+sin*front),-35,121);
+   player.z=clamp(player.z+rate*(sin*side-cos*front),-20,178);
+   const lift=(keys.has('Space')||keys.has('ArrowUp')?1:0)-(keys.has('KeyZ')||keys.has('ArrowDown')||crouch?1:0);
+   flyAlt=clamp(flyAlt+lift*dt*9,0,95);
+   flySpeed=Math.hypot(side,front)*(boost?17:8.5);
+   speed+=((Math.hypot(side,front)?(boost?2.2:1.1):0)-speed)*(1-Math.exp(-dt*10));
+   walk+=Math.hypot(side,front)*dt*7
+  }
+  function interact(){
+   if(vehicle)return exitVehicleOrCinema();
+   if(cinema)return;
+   let near=-1,bd=3.6;
+   parked.forEach((p,i)=>{const d=Math.hypot(p.mesh.position.x-player.x,p.mesh.position.z-player.z);if(d<bd){bd=d;near=i}});
+   if(near>=0){const p=parked[near];p.mesh.visible=false;vehicle={kind:p.kind,mesh:p.mesh,wheels:p.wheels,speed:0,alt:0,style:p.style};
+    player.x=p.mesh.position.x;player.z=p.mesh.position.z;player.y=terrain.groundAt(player.x,player.z);
+    flyMode=false;flyBtn.classList.remove('active');flyAlt=0;hints();say('已上车 · '+p.name+' · G 下车',1400);return}
+   toggleDoor()
+  }
+  const parked=[];
+  function enterVehicle(kind,style){
+   if(bird)toggle();if(flying)free(false);releaseLook();
+   flyMode=false;flyBtn.classList.remove('active');flyAlt=0;
+   if(vehicle)exitVehicleOrCinema();
+   let m,wheels,name;
+   if(kind==='car'){const c=CJModels.car(style);m=c.group;wheels=c.wheels;name=c.style.name}
+   else{const p=CJModels.plane();m=p.group;name='城建号 · 喷气客机'}
+   const gx=clamp(player.x+Math.sin(yaw)*2.4,-35,121),gz=clamp(player.z+Math.cos(yaw)*2.4,-20,178);
+   m.position.set(gx,terrain.groundAt(gx,gz),gz);m.rotation.y=-yaw;scene.add(m);
+   vehicle={kind,mesh:m,wheels,speed:0,alt:0,style,name};
+   player.x=gx;player.z=gz;player.y=m.position.y;hints();
+   say('已驾驶 · '+name+' · '+(kind==='plane'?'空格起飞':'Shift 氮气加速')+' · G 下车',1800)
+  }
+  function exitVehicleOrCinema(){
+   if(cinema){endCinema();return}
+   if(!vehicle)return jump(15);
+   const m=vehicle.mesh,v=vehicle;vehicle=null;
+   player.x=clamp(m.position.x-2,-35,121);player.z=clamp(m.position.z,-20,178);
+   player.y=terrain.groundAt(player.x,player.z);jumpY=0;flyAlt=0;
+   m.position.y=terrain.groundAt(m.position.x,m.position.z);m.rotation.x=0;
+   v.speed=0;v.alt=0;
+   parked.push({kind:v.kind,mesh:m,wheels:v.wheels,name:v.name,style:v.style});
+   hints();say('已下车 · 靠近载具按 E 可再次上车',1400)
+  }
+  function startCinema(kind){
+   if(bird)toggle();if(flying)free(false);if(vehicle)exitVehicleOrCinema();releaseLook();
+   let m,flame=null,label;
+   if(kind==='rocket'){const r=CJModels.rocket();m=r.group;flame=r.flame;label='探索者号 · 火箭发射';
+    const gx=60,gz=152;m.position.set(gx,terrain.groundAt(gx,gz),gz)}
+   else{const p=CJModels.plane();m=p.group;label='城建号 · 飞机起飞';
+    const gx=19.6,gz=33;m.position.set(gx,terrain.groundAt(gx,gz),gz);m.rotation.y=-.6}
+   scene.add(m);cinema={kind,mesh:m,flame,time:15,total:15,label,ang:0};
+   $('#cinema').hidden=false;$('#cinematime').textContent=label+' · 15s';
+   say(label+' · 跟拍中',1600)
+  }
+  function endCinema(){
+   if(!cinema)return;
+   scene.remove(cinema.mesh);cinema=null;$('#cinema').hidden=true;
+   say('跟拍结束',1100);hints()
+  }
+  function driveTick(dt,side,front,boost,horiz,vert){
+   if(cinema){
+    const c=cinema,m=c.mesh;
+    c.time-=dt;
+    if(c.kind==='rocket'){
+     const lift=Math.min(95,Math.pow(c.total-c.time,2)*.52);
+     m.position.y=terrain.groundAt(m.position.x,m.position.z)+lift;
+     m.rotation.y+=dt*.08;if(c.flame)c.flame.scale.y=.75+Math.sin(elapsed*38)*.35;
+    }else{
+     const spd=clamp(18+(c.total-c.time)*3.2,18,62);
+     m.position.x+=Math.sin(-m.rotation.y)*spd*dt;m.position.z+=Math.cos(-m.rotation.y)*spd*dt;
+     m.position.y=terrain.groundAt(m.position.x,m.position.z)+Math.min(85,Math.pow(c.total-c.time,1.75)*1.6);
+     m.rotation.x=-clamp((c.total-c.time)/40,0,.32)
+    }
+    player.x=m.position.x;player.z=m.position.z;player.y=terrain.groundAt(player.x,player.z);
+    c.ang+=dt*.28;
+    const d=c.kind==='rocket'?24:18,cd=Math.cos(c.ang),sd=Math.sin(c.ang);
+    cam.position.set(m.position.x+cd*d,m.position.y+3.5,m.position.z+sd*d);
+    cam.lookAt(m.position.x,m.position.y+4,m.position.z);
+    $('#cinematime').textContent=c.label+' · '+Math.max(0,Math.ceil(c.time))+'s';
+    if(c.time<=0)endCinema();
+    return
+   }
+   if(!vehicle)return;
+   const v=vehicle,m=v.mesh;
+   if(v.kind==='car'){
+    const accel=front*(boost?26:14)-v.speed*(front?.35:1.65);
+    v.speed=clamp(v.speed+accel*dt,-12,boost?62:28);
+    yaw+=side*dt*1.35*clamp(Math.abs(v.speed)/6,.18,1)*(v.speed<0?-1:1);
+    const nx=m.position.x+Math.sin(yaw)*v.speed*dt,nz=m.position.z+Math.cos(yaw)*v.speed*dt;
+    if(terrain.blocked(nx,nz,m.position.y+1,.9))v.speed*=-.18;
+    else{m.position.x=clamp(nx,-35,121);m.position.z=clamp(nz,-20,178)}
+    m.position.y=terrain.groundAt(m.position.x,m.position.z);m.rotation.y=-yaw;
+    if(v.wheels)for(const w of v.wheels)w.rotation.x+=v.speed*dt*2.6
+   }else{
+    v.speed=clamp(v.speed+(front*(boost?24:12)-v.speed*.4)*dt,0,boost?78:40);
+    yaw+=side*dt*.65*clamp(v.speed/12,.2,1);
+    const lift=(keys.has('Space')||keys.has('ArrowUp')?1:0)-(keys.has('KeyZ')||keys.has('ArrowDown')||crouch?1:0);
+    v.alt=clamp(v.alt+(lift*9+(v.speed>12?4.5:0))*dt,0,120);
+    m.position.x=clamp(m.position.x+Math.sin(yaw)*v.speed*dt,-35,121);
+    m.position.z=clamp(m.position.z+Math.cos(yaw)*v.speed*dt,-20,178);
+    m.position.y=terrain.groundAt(m.position.x,m.position.z)+v.alt;
+    m.rotation.y=-yaw;m.rotation.x=-clamp(v.speed/90,0,.22)
+   }
+   player.x=m.position.x;player.z=m.position.z;player.y=terrain.groundAt(player.x,player.z);
+   jumpY=0;walk+=dt*Math.abs(v.speed)*1.4
+  }
+  function fire(){
+   if(bird||flying||vehicle||cinema||buildMode||fireCooldown>0||reloading>0)return;
+   if(ammo<=0){reload();return}
+   ammo--;fireCooldown=.135;gunKick=.09;
+   const dir=new V();cam.getWorldDirection(dir);
+   const b=new T.Mesh(new T.SphereGeometry(.075,8,6),bulletMat);
+   b.position.copy(cam.position).addScaledVector(dir,.8);scene.add(b);
+   bullets.push({mesh:b,dir:dir.clone(),life:2.4});
+   $('#crosshair').style.transform='translate(-50%,-50%) scale(1.4)';
+   if(ammo===0)reload()
+  }
+  function reload(){
+   if(reloading>0||ammo>=30||reserve<=0)return;
+   reloading=1.15;say('换弹中…',900)
+  }
+  function spawnSparks(){
+   for(let i=0;i<4;i++){
+    const s=new T.Mesh(new T.BoxGeometry(.06,.06,.06),sparkMat);scene.add(s);
+    sparks.push({mesh:s,life:.34,v:new V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4)})
+   }
+  }
+  function actionTick(dt){
+   nitro=Math.max(0,nitro-dt*.6);fireCooldown=Math.max(0,fireCooldown-dt);gunKick=Math.max(0,gunKick-dt*.55);
+   $('#crosshair').style.transform='translate(-50%,-50%) scale('+(1+gunKick*3.5).toFixed(2)+')';
+   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;reloading=0}}
+   for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i].mesh,p=bullets[i];
+    p.life-=dt;p.mesh.position.addScaledVector(p.dir,88*dt);
+    const hit=p.life<=0||p.mesh.position.y<terrain.groundAt(p.mesh.position.x,p.mesh.position.z)||terrain.blocked(p.mesh.position.x,p.mesh.position.z,p.mesh.position.y,.05);
+    if(hit){spawnSparks();scene.remove(b);bullets.splice(i,1)}
+   }
+   for(let i=sparks.length-1;i>=0;i--){
+    const s=sparks[i];s.life-=dt;s.v.y-=9*dt;s.mesh.position.addScaledVector(s.v,dt);
+    s.mesh.scale.setScalar(Math.max(.01,s.life/.34));
+    if(s.life<=0){scene.remove(s.mesh);sparks.splice(i,1)}
+   }
+   for(const n of npcs){
+    n.group.visible=showNpcs&&!bird;
+    if(!n.group.visible)continue;
+    const [ax,az]=n.path[n.target],dx=ax-n.p.x,dz=az-n.p.z,d=Math.hypot(dx,dz);
+    if(d<.8){n.target=(n.target+1)%n.path.length;continue}
+    n.p=terrain.step({x:n.p.x,y:n.p.y,z:n.p.z},dx/d*dt*.85,dz/d*dt*.85);
+    n.group.position.set(n.p.x,n.p.y,n.p.z);n.group.rotation.y=-Math.atan2(dx,dz);
+    n.walk+=dt*5;const sw=Math.sin(n.walk)*.45;
+    n.parts.legL.rotation.x=sw;n.parts.legR.rotation.x=-sw;
+    n.parts.armL.rotation.x=-sw;n.parts.armR.rotation.x=sw
+   }
+  }
+  function initNpcs(){
+   const routes=[[[60,142],[60,120],[60,142]],[[79,144],[79,130],[79,144]],[[23.1,40.9],[19.6,33],[23.1,40.9]],[[50,105],[53.78,105],[50,105]]];
+   routes.forEach((path,i)=>{
+    const h=CJModels.human(i%3),p=terrain.spawn(path[0][0],path[0][1]);
+    h.group.position.set(p.x,p.y,p.z);scene.add(h.group);
+    npcs.push({group:h.group,parts:h.parts,p,target:1,path,walk:i})
+   })
+  }
+  const panel=$('#panel'),panelTitle=$('#paneltitle'),panelSub=$('#panelsub'),panelBody=$('#panelbody');
+  function closePanel(){panel.hidden=true}
+  function openPanel(type){
+   releaseLook();showChoices(false);panel.hidden=false;
+   const card=(title,sub,swatch,fn,sel)=>{
+    const b=document.createElement('button');b.className='card'+(sel?' sel':'');
+    b.innerHTML='<div class="swatch" style="background:'+swatch+'">'+(sub||'')+'</div><b>'+title+'</b>';
+    b.onclick=()=>{fn();closePanel()};panelBody.appendChild(b)
+   };
+   panelBody.innerHTML='';
+   if(type==='char'){
+    panelTitle.textContent='角色库';panelSub.textContent='选择角色 · 第三人称 / 第一人称均可使用';
+    CJModels.HEROES.forEach((h,i)=>card(h.name,h.desc.slice(0,2),'linear-gradient(135deg,'+hex(h.coat)+','+hex(h.pants)+')',()=>setHero(i),i===heroStyle))
+   }else if(type==='car'){
+    panelTitle.textContent='载具与发射';panelSub.textContent='立即驾驶，或观看火箭发射 / 飞机起飞跟拍';
+    CJModels.CARS.forEach((c,i)=>card(c.name,c.tag.slice(0,2),'linear-gradient(135deg,'+hex(c.body)+',#1b2c3a)',()=>enterVehicle('car',i)));
+    card('城建号 · 飞机','喷气客机','linear-gradient(135deg,#eef5f8,#42b7d4)',()=>enterVehicle('plane',0));
+    card('探索者号 · 火箭','发射跟拍','linear-gradient(135deg,#d93b3b,#f5f7f8)',()=>startCinema('rocket'));
+    card('飞机起飞跟拍','电影镜头','linear-gradient(135deg,#42b7d4,#1b2c3a)',()=>startCinema('plane'))
+   }else if(type==='npc'){
+    panelTitle.textContent='同伴与联机说明';panelSub.textContent='当前为离线单机版 · 校园内有 4 位 NPC 同伴巡游';
+    card(showNpcs?'关闭同伴':'显示同伴','离线','#1f4e66',()=>{showNpcs=!showNpcs;say(showNpcs?'已显示校园同伴':'已隐藏校园同伴')},showNpcs);
+    card('说明','单机','#26405a',()=>say('真实多人联机需部署服务器，本版为离线单机',2500))
+   }
+  }
+  $('#panelclose').onclick=closePanel;panel.onclick=e=>{if(e.target===panel)closePanel()};
+  $('#cinemaexit').onclick=endCinema;$('#reloadbtn').onclick=reload;
   // Touch controls: virtual joystick + action buttons
   const stick=$('#stick'),knob=$('#stickknob');let stickId=null;
   const moveStick=e=>{const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
    const len=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,len/42);
    touchMove.x=dx/len*k;touchMove.y=-dy/len*k;
-   knob.style.transform='translate('+(touchMove.x*38)+'px,'+(-touchMove.y*38)+'px)'};
+   knob.style.transform='translate('+(touchMove.x*36)+'px,'+(-touchMove.y*36)+'px)'};
   const endStick=e=>{if(e.pointerId===stickId){stickId=null;touchMove.x=touchMove.y=0;knob.style.transform=''}};
   stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);stickId=e.pointerId;moveStick(e)});
   stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});
   stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
-  const tap=(id,fn)=>{const b=$(id);b.onclick=e=>{e.stopPropagation();b.blur();fn()}};
-  tap('#tb-jump',()=>{keys.add('Space');setTimeout(()=>keys.delete('Space'),260)});
-  tap('#tb-view',()=>{thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()});
+  const tap=(id,fn)=>{const b=$(id);if(!b)return;b.onclick=e=>{e.stopPropagation();b.blur();fn()}};
+  const hold=(id,down,up)=>{const b=$(id);if(!b)return;
+   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();down()});
+   b.addEventListener('pointerup',e=>{e.stopPropagation();up()});b.addEventListener('pointercancel',up)};
+  tap('#tb-jump',()=>{keys.add('Space');setTimeout(()=>keys.delete('Space'),280)});
+  tap('#tb-crouch',()=>{crouch=!crouch;say(crouch?'蹲伏 / 下降':'站起',700)});
+  tap('#tb-fly',toggleFlyMode);
+  tap('#tb-car',()=>{if(vehicle||cinema)exitVehicleOrCinema();else interact()});
+  tap('#tb-view',()=>setView(!thirdPerson));
   tap('#tb-build',toggleBuild);
   tap('#tb-place',()=>{if(!buildMode)toggleBuild();placeBlock()});
   tap('#tb-break',()=>{if(!buildMode)toggleBuild();breakBlock()});
-  tap('#tb-door',toggleDoor);
-  tap('#tb-tool',()=>selectTool((toolIndex+1)%toolNames.length));
-  tap('#tb-map',toggle);tap('#tb-chat',help);
+  tap('#tb-map',toggle);
+  hold('#nitrobtn',()=>{nitro=1},()=>{nitro=0});
+  hold('#firebtn',()=>{firing=true;fire()},()=>{firing=false});
   if(location.hash==='#test')window.trip=land;
-  fit();choose(0);hints();requestAnimationFrame(tick);
+  initNpcs();fit();choose(0);hints();requestAnimationFrame(tick);
 })();
 </script>
 </body></html>

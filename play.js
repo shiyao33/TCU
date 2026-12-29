@@ -50,15 +50,17 @@
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#travel'))showChoices(false)});
  const data=['晴天','晚霞','雨天','雪天','夜晚'],keys=new Set();
  const modes=data.map((n,i)=>button('#weather','weather'+i,svg(['day','sunset','rain','snow','night'][i])+n,n+'  '+(i+1),()=>choose(i)));
- const mapBtn=button('#actions','mode','','切换俯视与步行  M',toggle);
- button('#actions','camera',svg('shot'),'保存照片  P',photo);
- const soundBtn=button('#actions','audio',svg('mute'),'环境音  B',toggleSound);
- button('#actions','screen',svg('expand'),'全屏  F',fullscreen);
-  button('#actions','guide',svg('help'),'漫游指南  ?',help);
-  const viewBtn=button('#actions','viewbtn','◎','第三人称 / 第一人称  T',()=>{thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()});
-  const doorBtn=button('#actions','doorbtn','▤','开关门  E',toggleDoor);
-  const buildBtn=button('#actions','buildbtn','▣','建造模式  N',toggleBuild);
-  $('#actions').querySelectorAll('button').forEach(b=>b.className='glass');
+ const mapBtn=button('#actions','mode','◉ 俯视','切换俯视与步行  M',toggle);
+ button('#actions','charbtn','👕 角色','选择角色',()=>openPanel('char'));
+ button('#actions','carbtn','🚗 载具','车库与发射',()=>openPanel('car'));
+ button('#actions','npcbtn','👥 同伴','离线校园同伴',()=>openPanel('npc'));
+ const viewBtn=button('#actions','viewbtn','◎ 人称','第三人称 / 第一人称  T',()=>{setView(!thirdPerson)});
+ const flyBtn=button('#actions','flybtn','✈ 飞行','人物飞行模式  Y',toggleFlyMode);
+ button('#actions','camera','📷 拍照','保存照片  P',photo);
+ const soundBtn=button('#actions','audio','🔇 环境音','环境音  B',toggleSound);
+ button('#actions','screen','⛶ 全屏','全屏  F',fullscreen);
+ button('#actions','guide','? 指南','漫游指南  ?',help);
+ $('#actions').querySelectorAll('button').forEach(b=>b.className='glass');
  $('#mini').onclick=toggle;$('#close').innerHTML=svg('close');$('#close').onclick=help;
  let dark=0,lastDark=0;let weather=0,change=-1,from=new V(),wx=new V(),to=new V(),bird=false,snap=false,tipTimer;
  let player=terrain.spawn(...start),yaw=start[2],pitch=start[3],eye=player.y+.369,arrival=null;
@@ -109,7 +111,7 @@
  function cameraKey(k){
    if(k==='KeyK'){recordClip();return}
    if(recorder&&k==='KeyV'){say('请先按 K 结束录制');return}
-   if(k==='KeyG')jump(15);
+   if(k==='KeyG')exitVehicleOrCinema();
    if(k==='KeyC'){free(!flying);say(flying?'自由镜头 · Q 降 E 升 · O 环绕':'已回到步行位置')}
    if(k==='KeyV'){
      if(bird)toggle();portrait=!portrait;fit();say(portrait?'竖屏 · 9∶16':'横屏取景')
@@ -236,7 +238,7 @@
  function help(){showChoices(false);releaseLook();$('#help').hidden=!$('#help').hidden}
  function fullscreen(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('可按 F11 切换全屏'))}
  function toggleSound(){
-   const state=ambience.toggle();soundBtn.innerHTML=svg(state?'volume':'mute');
+   const state=ambience.toggle();soundBtn.innerHTML=state?'🔊 环境音':'🔇 环境音';
    soundBtn.setAttribute('aria-pressed',String(state));say(state?'环境音已开启':'已静音')
  }
  function photo(){snap=true}
@@ -246,14 +248,15 @@
    a.href=cv.toDataURL('image/png');a.click();say('已拍摄 · '+data[weather])
  }
  function hints(){
-   const lookHint=following?['Esc','释放鼠标']:['单击','鼠标环视']
+   const lookHint=['拖动','环视']
    cv.classList.toggle('map-mode',bird)
    cv.classList.toggle('following',following)
     const msg=flying?[['WASD','运镜'],['Q E','升降'],lookHint,['C','返回']]:bird?[['WASD','平移'],['滚轮','缩放'],['右键','旋转'],['双击','落地']]:
-      [['WASD','移动'],['空格','跳跃'],[thirdPerson?'T 第三人称':'T 第一人称','视角'],['N','建造'],['M','俯视']];
+      vehicle?[['WASD','驾驶'],['Shift / ⚡','氮气'],['G','下车'],['E','互动']]:flyMode?[['WASD','飞行'],['空格 / Z','升降'],['Shift','氮气'],['Y','落地']]:
+      [['WASD','移动'],['空格','跳跃'],['左键','射击'],['X','换弹'],['E','上车 / 开门'],['T','人称']];
    $('#tips').innerHTML=msg.map(([k,a])=>'<span><kbd>'+k+'</kbd>'+a+'</span>').join('');
-   mapBtn.innerHTML=bird?svg('walk')+'返回步行':svg('map')+'俯视';
-   mapBtn.classList.toggle('active',bird);$('#pins').hidden=$('#travel').hidden=!bird;
+   mapBtn.innerHTML=bird?'🚶 返回步行':'◉ 俯视';
+   mapBtn.classList.toggle('active',bird);$('#pins').hidden=!bird;$('#travel').hidden=false;
    showChoices(false);
    mapBtn.setAttribute('aria-pressed',String(bird))
  }
@@ -314,11 +317,12 @@
    try{cv.requestPointerLock()?.catch(limitedLook)}catch{limitedLook()}
  }
   cv.onpointerdown=e=>{
-    if(locked)return
     $('#help').hidden=true;cv.focus()
     if(buildMode&&!bird&&!flying){e.preventDefault();if(e.button===2)breakBlock();else placeBlock();return}
     if(!bird&&e.pointerType==='mouse'){
-     if(e.button===0)startLook()
+     if(e.button===0){firing=true;fire()}
+     cv.setPointerCapture(e.pointerId);
+     drag={x:e.clientX,y:e.clientY,button:e.button,id:e.pointerId};
      return
    }
    cv.setPointerCapture(e.pointerId)
@@ -332,10 +336,12 @@
    if(drag.button===2){orbit+=dx*.005;tilt=clamp(tilt+dy*.004,.36,1.568)}
    else {const f=1.35*radius/innerHeight;pan(-dx*f,-dy*f/Math.sin(tilt))}
  }
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null}
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null;firing=false}
+ addEventListener('mouseup',()=>{firing=false});
  document.addEventListener('mousemove',e=>{
    if(!following||bird||drag||(!locked&&e.target!==cv))return
    if(e.movementX||e.movementY)rotate(e.movementX,e.movementY)
+   if(locked&&firing)fire()
  })
  cv.onwheel=e=>{
    e.preventDefault();
@@ -368,10 +374,13 @@
    }
     if(e.code==='KeyB')toggleSound();if(e.code==='KeyF')fullscreen();
     if(e.code==='Slash')help();if(e.code==='Escape'){releaseLook();showChoices(false);$('#help').hidden=true}
-    if(e.code==='KeyT'){thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()}
-    if(e.code==='KeyN')toggleBuild();
-    if(e.code==='KeyE'&&!flying&&!bird)toggleDoor();
-    if(e.code==='KeyQ'&&buildMode)selectTool((toolIndex+1)%toolNames.length);
+   if(e.code==='KeyT')setView(!thirdPerson);
+   if(e.code==='KeyN')toggleBuild();
+   if(e.code==='KeyX')reload();
+   if(e.code==='KeyY')toggleFlyMode();
+   if(e.code==='KeyZ'){crouch=!crouch;say(crouch?'蹲伏':'站起',700)}
+   if(e.code==='KeyE'&&!flying&&!bird)interact();
+   if(e.code==='KeyQ'&&buildMode)selectTool((toolIndex+1)%toolNames.length);
     if(e.code==='F8')say('坐标 '+player.x.toFixed(2)+', '+player.z.toFixed(2)+' · y '+player.y.toFixed(2),5000);
     const bm=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if(bm&&buildMode)selectBlock(+bm[1]-1);
@@ -380,7 +389,7 @@
  addEventListener('keyup',e=>keys.delete(e.code));
  const key=(p,n)=>+keys.has(p)-keys.has(n);
   function motion(dt){
-    const side=clamp(key('KeyD','KeyA')+touchMove.x,-1,1),front=clamp(key('KeyW','KeyS')+touchMove.y,-1,1),go=Math.hypot(side,front),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
+    const side=clamp(key('KeyD','KeyA')+touchMove.x,-1,1),front=clamp(key('KeyW','KeyS')+touchMove.y,-1,1),go=Math.hypot(side,front),run=keys.has('ShiftLeft')||keys.has('ShiftRight')||nitro>0;
    const horiz=key('ArrowRight','ArrowLeft'),vert=key('ArrowUp','ArrowDown');
    if(bird){
     radius+=(zoom-radius)*(1-Math.exp(-dt*12));
@@ -389,31 +398,35 @@
     pan(side*rate,-front*rate);
     cam.position.set(-Math.sin(orbit)*Math.cos(tilt),Math.sin(tilt),Math.cos(orbit)*Math.cos(tilt)).multiplyScalar(radius).add(focus);
     cam.rotation.set(-tilt,-orbit,0,'YXZ')
-   }else{
+   }else if(flying){dolly(dt,side,front,run,horiz,vert)}
+   else if(vehicle||cinema){driveTick(dt,side,front,run,horiz,vert)}
+   else{
     if(cam.zoom!==lens){
       cam.zoom=T.MathUtils.damp(cam.zoom,lens,16,dt);
       if(Math.abs(cam.zoom-lens)<.001)cam.zoom=lens;
       cam.updateProjectionMatrix()
     }
-    if(flying)return dolly(dt,side,front,run,horiz,vert);
     yaw+=1.72*dt*horiz/lens;pitch=clamp(pitch+dt*1.34*vert/lens,-1.51,1.51);
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
-    speed+=((go?(run?1.69:.517):0)-speed)*(1-Math.exp(-dt*16));
-    const old=player;
-    if(go){
+    if(flyMode){flyPlayerTick(dt,side,front,run,vert)}
+    else{
+     speed+=((go?(run?2.1:crouch?.28:.62):0)-speed)*(1-Math.exp(-dt*16));
+     const old=player;
+     if(go){
       const step=dt*speed/go;
       player=terrain.step({x:old.x,y:old.y+jumpY,z:old.z},step*(cos*side+sin*front),step*(sin*side-cos*front));
       player.y-=jumpY;
       player.x=clamp(player.x,-35,121);player.z=clamp(player.z,-20,178)
+     }
+     mcJump(dt);
+     const delta=Math.hypot(player.x-old.x,player.z-old.z);
+     walk+=delta*(run?12.3:18.2);
+     if(walk-lastStep>pi){lastStep=walk;snowTrail.stamp();ambience.step(wx.y,wx.z,run)}
+     breath+=((delta>.0002?.006:0)-breath)*(1-Math.exp(-dt*15));
+     eye+=(player.y+(crouch?.95:1.55)+jumpY-eye)*(1-Math.exp(-dt*19))
     }
-    mcJump(dt);
-    const delta=Math.hypot(player.x-old.x,player.z-old.z);
-    walk+=delta*(run?12.3:18.2);
-    if(walk-lastStep>pi){lastStep=walk;snowTrail.stamp();ambience.step(wx.y,wx.z,run)}
-    breath+=((delta>.0002?.006:0)-breath)*(1-Math.exp(-dt*15));
-    eye+=(player.y+.369-eye)*(1-Math.exp(-dt*19));
-    mcCamera(eye,breath,walk)
    }
+   mcCamera(eye,breath,walk);
    cam.updateMatrixWorld()
  }
  // Mini-map drawn from the actual road and building footprints.
@@ -454,8 +467,9 @@
    if(i%9===0){b.font='bold 24px Microsoft YaHei';b.fillText(labels[((i/9)%8+8)%8],x,41)}
    b.fillRect(x-1,56,2,i%3?8:14);
   }
-  b.globalAlpha=1;b.fillStyle='#ffe2a1';b.beginPath();b.moveTo(0,73);b.lineTo(-8,87);b.lineTo(8,87);b.fill();
+  b.globalAlpha=1;b.fillStyle='#5fe8ff';b.beginPath();b.moveTo(0,73);b.lineTo(-8,87);b.lineTo(8,87);b.fill();
   b.restore();
+  $('#bearingdeg').textContent=Math.round(((360-a)%360+360)%360)+'°';
   const m=minimap;m.clearRect(0,0,360,360);m.save();m.translate(180,180);
   const ratio=bird?1.46:10.5,pt=bird?focus:flying?rig:player;
   m.globalAlpha=.84;m.scale(ratio,ratio);m.translate(-pt.x,-pt.z);m.drawImage(chart,-49,-37,185,232);m.restore();
@@ -471,6 +485,12 @@
   if(arrival&&Math.hypot(arrival.x-player.x,arrival.z-player.z)>2.4)arrival=null;
   $('#place strong').textContent=flying?(tracking?'湖畔运镜':orbiting?'环绕镜头':'自由镜头'):bird?'校园全景':arrival?arrival.name:dist<12?loc[0]:campus?'校园步道':player.z>157?'津静公路':Math.abs(player.x)<5?'海泰南北大街':'城建周边';
   $('#area').textContent=flying?'C 返回步行 · V 竖屏':bird?'俯视 · 点击地标前往':campus?'天津城建大学':'天津 · 西青区';
+  const boosting=keys.has('ShiftLeft')||keys.has('ShiftRight')||nitro>0;
+  const kmh=vehicle?Math.abs(vehicle.speed*3.6):flyMode?Math.abs(flySpeed*3.6):speed*3.6*7;
+  $('#statusmode').textContent=cinema?(cinema.kind==='rocket'?'发射':'起飞跟拍'):vehicle?(vehicle.kind==='plane'?'飞行':'驾驶'):flyMode?'飞行':crouch?'蹲伏':boosting?'冲刺':'步行';
+  $('#statusspd').textContent=Math.round(clamp(kmh,0,360));
+  $('#statusalt').textContent='↑ '+Math.max(0,Math.round((vehicle?vehicle.mesh.position.y:player.y+jumpY+flyAlt)-terrain.groundAt(player.x,player.z)))+'m';
+  $('#weaponammo').innerHTML=ammo+' <small>/ '+reserve+'</small>';
   if(bird){
     marker.set(player.x,player.y+.15,player.z).project(cam);
     here.hidden=Math.max(Math.abs(marker.x),Math.abs(marker.y),Math.abs(marker.z))>1;
@@ -516,7 +536,7 @@
    if(frame===1)$('#boot').remove();
    requestAnimationFrame(tick)
  }
-  // ===== Minecraft-style gameplay layer =====
+  // ===== 城建行动玩法层（含可选建造模式） =====
   const blockTypes=[
    ['草方块',0x6fa84b],['石砖',0x9aa4a6],['木板',0xb9864f],['红砖',0xa5563f],
    ['玻璃',0x8ec8d6],['混凝土',0xd8d5c8],['沙子',0xe2cf9a],['树叶',0x477f4a],['萤石',0xffe491]
@@ -524,19 +544,22 @@
   const toolNames=['徒手','木镐','石斧','铁锤'];
   let thirdPerson=true,jumpY=0,jumpVel=0,buildMode=false,selectedBlock=0,toolIndex=0;
   let doorOpen=false,doorAngle=0,buildSwing=0;
-  const touchMove={x:0,y:0},placed=[];
+  let heroStyle=0,crouch=false,flyMode=false,flyAlt=0,flySpeed=0,nitro=0;
+  let ammo=30,reserve=180,reloading=0,fireCooldown=0,gunKick=0,firing=false;
+  let vehicle=null,cinema=null,showNpcs=true;
+  const touchMove={x:0,y:0},placed=[],bullets=[],sparks=[],npcs=[];
   const lm=c=>new T.MeshLambertMaterial({color:c});
-  // Blocky third-person character
-  const avatar=new T.Group();
-  const avBox=(w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),lm(c));m.position.set(x,y,z);m.castShadow=true;avatar.add(m);return m};
-  const avLimb=(w,h,d,c,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);
-   const m=new T.Mesh(new T.BoxGeometry(w,h,d),lm(c));m.position.y=-h/2;m.castShadow=true;g.add(m);avatar.add(g);return g};
-  avBox(.17,.17,.17,0xe8bd93,0,.385,0);avBox(.178,.055,.178,0x3b2a1e,0,.478,0);
-  avBox(.20,.21,.11,0x3b8fd4,0,.215,0);
-  const legL=avLimb(.078,.15,.085,0x2b456b,-.052,.15,0),legR=avLimb(.078,.15,.085,0x2b456b,.052,.15,0);
-  const armL=avLimb(.072,.19,.078,0xe8bd93,-.136,.315,0),armR=avLimb(.072,.19,.078,0xe8bd93,.136,.315,0);
-  avBox(.074,.055,.078,0x3b8fd4,-.136,.225,0);avBox(.074,.055,.078,0x3b8fd4,.136,.225,0);
-  scene.add(avatar);
+  const bulletMat=new T.MeshBasicMaterial({color:0x7ef2ff}),sparkMat=new T.MeshBasicMaterial({color:0xffd27a});
+  // Humanoid hero and first-person pulse rifle
+  let hero=CJModels.human(0);scene.add(hero.group);
+  const fpGun=CJModels.gun();fpGun.position.set(.28,-.24,-.6);fpGun.visible=false;cam.add(fpGun);
+  function setHero(i){
+   heroStyle=clamp(i,0,CJModels.HEROES.length-1);
+   const old=hero.group;hero=CJModels.human(heroStyle);
+   hero.group.position.copy(old.position);hero.group.rotation.copy(old.rotation);
+   scene.remove(old);scene.add(hero.group);say('已装备 · '+hero.style.name,1200)
+  }
+  function setView(on){thirdPerson=on;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()}
   // Swinging cottage door with live collision
   const doorPivot=new T.Group();doorPivot.position.set(99.4,0,62.5);
   const doorMesh=new T.Mesh(new T.BoxGeometry(1.18,1.76,.1),lm(0xb07a48));doorMesh.position.set(.59,.93,0);doorMesh.castShadow=true;doorPivot.add(doorMesh);
@@ -548,29 +571,41 @@
    doorOpen=!doorOpen;terrain.setBlockEnabled(doorId,!doorOpen);say(doorOpen?'门已打开':'门已关闭',1000)
   }
   function mcJump(dt){
-   if(keys.has('Space')&&jumpY<=.001&&!flying&&!bird)jumpVel=2.85;
+   if(keys.has('Space')&&jumpY<=.001&&!flying&&!bird&&!vehicle&&!flyMode)jumpVel=2.85;
    if(jumpY>0||jumpVel>0){jumpVel-=8.6*dt;jumpY=Math.max(0,jumpY+jumpVel*dt);if(jumpY===0)jumpVel=0}
   }
   function mcCamera(eye,breath,walk){
-   const px=player.x,py=player.y+jumpY,pz=player.z;
-   avatar.position.set(px,py,pz);avatar.rotation.y=-yaw;avatar.visible=thirdPerson&&!bird&&!flying;
-   const amp=clamp(speed/.52,0,1.4),sw=Math.sin(walk)*amp*.72;
-   legL.rotation.x=sw;legR.rotation.x=-sw;
-   armL.rotation.x=-sw+(jumpY>.01?-.75:0);
-   armR.rotation.x=buildSwing>0?-1.1:sw;
-   if(!thirdPerson){
-    cam.position.set(px,eye+jumpY+Math.sin(walk)*breath,pz);
-    cam.rotation.set(pitch,-yaw,.34*breath*Math.cos(walk*.5),'YXZ');return
+   const px=player.x,py=player.y+jumpY+flyAlt,pz=player.z;
+   hero.group.position.set(px,py,pz);hero.group.rotation.y=-yaw;
+   hero.group.visible=thirdPerson&&!bird&&!flying&&!vehicle&&!cinema;
+   hero.group.scale.y=crouch?.8:1;
+   const amp=clamp(speed/.62,0,1.5),sw=Math.sin(walk)*amp*.62,p=hero.parts;
+   p.legL.rotation.x=sw;p.legR.rotation.x=-sw;
+   p.armL.rotation.x=-sw+(jumpY>.01||flyAlt>.2?-.7:0);
+   p.armR.rotation.x=buildSwing>0?-1.1:sw+(gunKick>0?-.35:0);
+   fpGun.visible=!thirdPerson&&!bird&&!flying&&!vehicle&&!cinema&&!buildMode;
+   if(fpGun.visible)fpGun.position.set(.28+Math.sin(walk)*.008*amp,-.24-gunKick*.35+Math.sin(walk)*.006*amp,-.6+gunKick);
+   if(vehicle){
+    const m=vehicle.mesh.position,sy=Math.sin(yaw),cy=Math.cos(yaw);
+    if(!thirdPerson){cam.position.set(m.x-sy*.2,m.y+1.55,m.z-cy*.2);cam.rotation.set(pitch,-yaw,0,'YXZ')}
+    else{const d=vehicle.kind==='plane'?9.5:5.6,h=vehicle.kind==='plane'?3.8:2.5;
+     cam.position.set(m.x-sy*d,m.y+h,m.z-cy*d);cam.lookAt(m.x+sy*4,m.y+1.1,m.z+cy*4)}
+    return
    }
-   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=2.4;
-   for(let t=2.4;t>=.9;t-=.18){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.08)){d=t;break}d=t}
-   cam.position.set(px-sy*d,py+.88+pitch*.45,pz+cy*d);
-   cam.lookAt(px,py+.34+Math.sin(pitch)*.28,pz)
+   if(cinema)return;
+   if(!thirdPerson){
+    cam.position.set(px,eye+flyAlt+Math.sin(walk)*breath,pz);
+    cam.rotation.set(pitch,-yaw,.18*breath*Math.cos(walk*.5),'YXZ');return
+   }
+   const sy=Math.sin(yaw),cy=Math.cos(yaw);let d=4.2;
+   for(let t=4.2;t>=1.2;t-=.2){if(!terrain.blocked(px-sy*t,pz+cy*t,py,.1)){d=t;break}d=t}
+   cam.position.set(px-sy*d,py+2.15+pitch*.65,pz+cy*d);
+   cam.lookAt(px,py+1.28+Math.sin(pitch)*.6,pz)
   }
-  function mcTick(dt){
-   const target=doorOpen?-Math.PI/2:0;
+  function mcTick(dt){const target=doorOpen?-Math.PI/2:0;
    doorAngle+=(target-doorAngle)*(1-Math.exp(-dt*9));doorPivot.rotation.y=doorAngle;
-   if(buildSwing>0)buildSwing=Math.max(0,buildSwing-dt)
+   if(buildSwing>0)buildSwing=Math.max(0,buildSwing-dt);
+   actionTick(dt)
   }
   // Building toolbar and block placement
   const buildRow=$('#buildrow'),toolRow=$('#toolrow');
@@ -588,7 +623,7 @@
    [...toolRow.children].forEach((b,k)=>b.classList.toggle('sel',k===toolIndex));say('工具 · '+toolNames[toolIndex],850)}
   function toggleBuild(){
    if(!buildMode){if(bird)toggle();if(flying)free(false);releaseLook()}
-   buildMode=!buildMode;$('#buildbar').hidden=!buildMode;$('#crosshair').hidden=!buildMode;
+   buildMode=!buildMode;$('#buildbar').hidden=!buildMode;document.body.classList.toggle('buildmode',buildMode);
    if(buildMode){selectBlock(selectedBlock);selectTool(toolIndex);say('建造模式 · 左键放方块 / 右键拆方块 · 1–9 选材质 · Q 换工具 · N 退出')}
    else say('已退出建造模式');hints()
   }
@@ -621,25 +656,230 @@
   }}catch{}
   [...buildRow.children].forEach((b,k)=>b.classList.toggle('sel',k===0));
   [...toolRow.children].forEach((b,k)=>b.classList.toggle('sel',k===0));
+  // ===== Action systems: vehicles, flight, shooting, cinema, companions =====
+  const hex=c=>'#'+c.toString(16).padStart(6,'0');
+  function toggleFlyMode(){
+   if(bird||flying||vehicle||cinema)return say('请先退出载具或镜头模式');
+   flyMode=!flyMode;flyAlt=flyMode?1.6:0;jumpY=0;jumpVel=0;
+   flyBtn.classList.toggle('active',flyMode);
+   say(flyMode?'飞行模式 · 空格上升 / Z 下降 · Y 落地':'已落地',1200);hints()
+  }
+  function flyPlayerTick(dt,side,front,boost){
+   const sin=Math.sin(yaw),cos=Math.cos(yaw),rate=(boost?17:8.5)*dt;
+   player.x=clamp(player.x+rate*(cos*side+sin*front),-35,121);
+   player.z=clamp(player.z+rate*(sin*side-cos*front),-20,178);
+   const lift=(keys.has('Space')||keys.has('ArrowUp')?1:0)-(keys.has('KeyZ')||keys.has('ArrowDown')||crouch?1:0);
+   flyAlt=clamp(flyAlt+lift*dt*9,0,95);
+   flySpeed=Math.hypot(side,front)*(boost?17:8.5);
+   speed+=((Math.hypot(side,front)?(boost?2.2:1.1):0)-speed)*(1-Math.exp(-dt*10));
+   walk+=Math.hypot(side,front)*dt*7
+  }
+  function interact(){
+   if(vehicle)return exitVehicleOrCinema();
+   if(cinema)return;
+   let near=-1,bd=3.6;
+   parked.forEach((p,i)=>{const d=Math.hypot(p.mesh.position.x-player.x,p.mesh.position.z-player.z);if(d<bd){bd=d;near=i}});
+   if(near>=0){const p=parked[near];p.mesh.visible=false;vehicle={kind:p.kind,mesh:p.mesh,wheels:p.wheels,speed:0,alt:0,style:p.style};
+    player.x=p.mesh.position.x;player.z=p.mesh.position.z;player.y=terrain.groundAt(player.x,player.z);
+    flyMode=false;flyBtn.classList.remove('active');flyAlt=0;hints();say('已上车 · '+p.name+' · G 下车',1400);return}
+   toggleDoor()
+  }
+  const parked=[];
+  function enterVehicle(kind,style){
+   if(bird)toggle();if(flying)free(false);releaseLook();
+   flyMode=false;flyBtn.classList.remove('active');flyAlt=0;
+   if(vehicle)exitVehicleOrCinema();
+   let m,wheels,name;
+   if(kind==='car'){const c=CJModels.car(style);m=c.group;wheels=c.wheels;name=c.style.name}
+   else{const p=CJModels.plane();m=p.group;name='城建号 · 喷气客机'}
+   const gx=clamp(player.x+Math.sin(yaw)*2.4,-35,121),gz=clamp(player.z+Math.cos(yaw)*2.4,-20,178);
+   m.position.set(gx,terrain.groundAt(gx,gz),gz);m.rotation.y=-yaw;scene.add(m);
+   vehicle={kind,mesh:m,wheels,speed:0,alt:0,style,name};
+   player.x=gx;player.z=gz;player.y=m.position.y;hints();
+   say('已驾驶 · '+name+' · '+(kind==='plane'?'空格起飞':'Shift 氮气加速')+' · G 下车',1800)
+  }
+  function exitVehicleOrCinema(){
+   if(cinema){endCinema();return}
+   if(!vehicle)return jump(15);
+   const m=vehicle.mesh,v=vehicle;vehicle=null;
+   player.x=clamp(m.position.x-2,-35,121);player.z=clamp(m.position.z,-20,178);
+   player.y=terrain.groundAt(player.x,player.z);jumpY=0;flyAlt=0;
+   m.position.y=terrain.groundAt(m.position.x,m.position.z);m.rotation.x=0;
+   v.speed=0;v.alt=0;
+   parked.push({kind:v.kind,mesh:m,wheels:v.wheels,name:v.name,style:v.style});
+   hints();say('已下车 · 靠近载具按 E 可再次上车',1400)
+  }
+  function startCinema(kind){
+   if(bird)toggle();if(flying)free(false);if(vehicle)exitVehicleOrCinema();releaseLook();
+   let m,flame=null,label;
+   if(kind==='rocket'){const r=CJModels.rocket();m=r.group;flame=r.flame;label='探索者号 · 火箭发射';
+    const gx=60,gz=152;m.position.set(gx,terrain.groundAt(gx,gz),gz)}
+   else{const p=CJModels.plane();m=p.group;label='城建号 · 飞机起飞';
+    const gx=19.6,gz=33;m.position.set(gx,terrain.groundAt(gx,gz),gz);m.rotation.y=-.6}
+   scene.add(m);cinema={kind,mesh:m,flame,time:15,total:15,label,ang:0};
+   $('#cinema').hidden=false;$('#cinematime').textContent=label+' · 15s';
+   say(label+' · 跟拍中',1600)
+  }
+  function endCinema(){
+   if(!cinema)return;
+   scene.remove(cinema.mesh);cinema=null;$('#cinema').hidden=true;
+   say('跟拍结束',1100);hints()
+  }
+  function driveTick(dt,side,front,boost,horiz,vert){
+   if(cinema){
+    const c=cinema,m=c.mesh;
+    c.time-=dt;
+    if(c.kind==='rocket'){
+     const lift=Math.min(95,Math.pow(c.total-c.time,2)*.52);
+     m.position.y=terrain.groundAt(m.position.x,m.position.z)+lift;
+     m.rotation.y+=dt*.08;if(c.flame)c.flame.scale.y=.75+Math.sin(elapsed*38)*.35;
+    }else{
+     const spd=clamp(18+(c.total-c.time)*3.2,18,62);
+     m.position.x+=Math.sin(-m.rotation.y)*spd*dt;m.position.z+=Math.cos(-m.rotation.y)*spd*dt;
+     m.position.y=terrain.groundAt(m.position.x,m.position.z)+Math.min(85,Math.pow(c.total-c.time,1.75)*1.6);
+     m.rotation.x=-clamp((c.total-c.time)/40,0,.32)
+    }
+    player.x=m.position.x;player.z=m.position.z;player.y=terrain.groundAt(player.x,player.z);
+    c.ang+=dt*.28;
+    const d=c.kind==='rocket'?24:18,cd=Math.cos(c.ang),sd=Math.sin(c.ang);
+    cam.position.set(m.position.x+cd*d,m.position.y+3.5,m.position.z+sd*d);
+    cam.lookAt(m.position.x,m.position.y+4,m.position.z);
+    $('#cinematime').textContent=c.label+' · '+Math.max(0,Math.ceil(c.time))+'s';
+    if(c.time<=0)endCinema();
+    return
+   }
+   if(!vehicle)return;
+   const v=vehicle,m=v.mesh;
+   if(v.kind==='car'){
+    const accel=front*(boost?26:14)-v.speed*(front?.35:1.65);
+    v.speed=clamp(v.speed+accel*dt,-12,boost?62:28);
+    yaw+=side*dt*1.35*clamp(Math.abs(v.speed)/6,.18,1)*(v.speed<0?-1:1);
+    const nx=m.position.x+Math.sin(yaw)*v.speed*dt,nz=m.position.z+Math.cos(yaw)*v.speed*dt;
+    if(terrain.blocked(nx,nz,m.position.y+1,.9))v.speed*=-.18;
+    else{m.position.x=clamp(nx,-35,121);m.position.z=clamp(nz,-20,178)}
+    m.position.y=terrain.groundAt(m.position.x,m.position.z);m.rotation.y=-yaw;
+    if(v.wheels)for(const w of v.wheels)w.rotation.x+=v.speed*dt*2.6
+   }else{
+    v.speed=clamp(v.speed+(front*(boost?24:12)-v.speed*.4)*dt,0,boost?78:40);
+    yaw+=side*dt*.65*clamp(v.speed/12,.2,1);
+    const lift=(keys.has('Space')||keys.has('ArrowUp')?1:0)-(keys.has('KeyZ')||keys.has('ArrowDown')||crouch?1:0);
+    v.alt=clamp(v.alt+(lift*9+(v.speed>12?4.5:0))*dt,0,120);
+    m.position.x=clamp(m.position.x+Math.sin(yaw)*v.speed*dt,-35,121);
+    m.position.z=clamp(m.position.z+Math.cos(yaw)*v.speed*dt,-20,178);
+    m.position.y=terrain.groundAt(m.position.x,m.position.z)+v.alt;
+    m.rotation.y=-yaw;m.rotation.x=-clamp(v.speed/90,0,.22)
+   }
+   player.x=m.position.x;player.z=m.position.z;player.y=terrain.groundAt(player.x,player.z);
+   jumpY=0;walk+=dt*Math.abs(v.speed)*1.4
+  }
+  function fire(){
+   if(bird||flying||vehicle||cinema||buildMode||fireCooldown>0||reloading>0)return;
+   if(ammo<=0){reload();return}
+   ammo--;fireCooldown=.135;gunKick=.09;
+   const dir=new V();cam.getWorldDirection(dir);
+   const b=new T.Mesh(new T.SphereGeometry(.075,8,6),bulletMat);
+   b.position.copy(cam.position).addScaledVector(dir,.8);scene.add(b);
+   bullets.push({mesh:b,dir:dir.clone(),life:2.4});
+   $('#crosshair').style.transform='translate(-50%,-50%) scale(1.4)';
+   if(ammo===0)reload()
+  }
+  function reload(){
+   if(reloading>0||ammo>=30||reserve<=0)return;
+   reloading=1.15;say('换弹中…',900)
+  }
+  function spawnSparks(){
+   for(let i=0;i<4;i++){
+    const s=new T.Mesh(new T.BoxGeometry(.06,.06,.06),sparkMat);scene.add(s);
+    sparks.push({mesh:s,life:.34,v:new V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4)})
+   }
+  }
+  function actionTick(dt){
+   nitro=Math.max(0,nitro-dt*.6);fireCooldown=Math.max(0,fireCooldown-dt);gunKick=Math.max(0,gunKick-dt*.55);
+   $('#crosshair').style.transform='translate(-50%,-50%) scale('+(1+gunKick*3.5).toFixed(2)+')';
+   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;reloading=0}}
+   for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i].mesh,p=bullets[i];
+    p.life-=dt;p.mesh.position.addScaledVector(p.dir,88*dt);
+    const hit=p.life<=0||p.mesh.position.y<terrain.groundAt(p.mesh.position.x,p.mesh.position.z)||terrain.blocked(p.mesh.position.x,p.mesh.position.z,p.mesh.position.y,.05);
+    if(hit){spawnSparks();scene.remove(b);bullets.splice(i,1)}
+   }
+   for(let i=sparks.length-1;i>=0;i--){
+    const s=sparks[i];s.life-=dt;s.v.y-=9*dt;s.mesh.position.addScaledVector(s.v,dt);
+    s.mesh.scale.setScalar(Math.max(.01,s.life/.34));
+    if(s.life<=0){scene.remove(s.mesh);sparks.splice(i,1)}
+   }
+   for(const n of npcs){
+    n.group.visible=showNpcs&&!bird;
+    if(!n.group.visible)continue;
+    const [ax,az]=n.path[n.target],dx=ax-n.p.x,dz=az-n.p.z,d=Math.hypot(dx,dz);
+    if(d<.8){n.target=(n.target+1)%n.path.length;continue}
+    n.p=terrain.step({x:n.p.x,y:n.p.y,z:n.p.z},dx/d*dt*.85,dz/d*dt*.85);
+    n.group.position.set(n.p.x,n.p.y,n.p.z);n.group.rotation.y=-Math.atan2(dx,dz);
+    n.walk+=dt*5;const sw=Math.sin(n.walk)*.45;
+    n.parts.legL.rotation.x=sw;n.parts.legR.rotation.x=-sw;
+    n.parts.armL.rotation.x=-sw;n.parts.armR.rotation.x=sw
+   }
+  }
+  function initNpcs(){
+   const routes=[[[60,142],[60,120],[60,142]],[[79,144],[79,130],[79,144]],[[23.1,40.9],[19.6,33],[23.1,40.9]],[[50,105],[53.78,105],[50,105]]];
+   routes.forEach((path,i)=>{
+    const h=CJModels.human(i%3),p=terrain.spawn(path[0][0],path[0][1]);
+    h.group.position.set(p.x,p.y,p.z);scene.add(h.group);
+    npcs.push({group:h.group,parts:h.parts,p,target:1,path,walk:i})
+   })
+  }
+  const panel=$('#panel'),panelTitle=$('#paneltitle'),panelSub=$('#panelsub'),panelBody=$('#panelbody');
+  function closePanel(){panel.hidden=true}
+  function openPanel(type){
+   releaseLook();showChoices(false);panel.hidden=false;
+   const card=(title,sub,swatch,fn,sel)=>{
+    const b=document.createElement('button');b.className='card'+(sel?' sel':'');
+    b.innerHTML='<div class="swatch" style="background:'+swatch+'">'+(sub||'')+'</div><b>'+title+'</b>';
+    b.onclick=()=>{fn();closePanel()};panelBody.appendChild(b)
+   };
+   panelBody.innerHTML='';
+   if(type==='char'){
+    panelTitle.textContent='角色库';panelSub.textContent='选择角色 · 第三人称 / 第一人称均可使用';
+    CJModels.HEROES.forEach((h,i)=>card(h.name,h.desc.slice(0,2),'linear-gradient(135deg,'+hex(h.coat)+','+hex(h.pants)+')',()=>setHero(i),i===heroStyle))
+   }else if(type==='car'){
+    panelTitle.textContent='载具与发射';panelSub.textContent='立即驾驶，或观看火箭发射 / 飞机起飞跟拍';
+    CJModels.CARS.forEach((c,i)=>card(c.name,c.tag.slice(0,2),'linear-gradient(135deg,'+hex(c.body)+',#1b2c3a)',()=>enterVehicle('car',i)));
+    card('城建号 · 飞机','喷气客机','linear-gradient(135deg,#eef5f8,#42b7d4)',()=>enterVehicle('plane',0));
+    card('探索者号 · 火箭','发射跟拍','linear-gradient(135deg,#d93b3b,#f5f7f8)',()=>startCinema('rocket'));
+    card('飞机起飞跟拍','电影镜头','linear-gradient(135deg,#42b7d4,#1b2c3a)',()=>startCinema('plane'))
+   }else if(type==='npc'){
+    panelTitle.textContent='同伴与联机说明';panelSub.textContent='当前为离线单机版 · 校园内有 4 位 NPC 同伴巡游';
+    card(showNpcs?'关闭同伴':'显示同伴','离线','#1f4e66',()=>{showNpcs=!showNpcs;say(showNpcs?'已显示校园同伴':'已隐藏校园同伴')},showNpcs);
+    card('说明','单机','#26405a',()=>say('真实多人联机需部署服务器，本版为离线单机',2500))
+   }
+  }
+  $('#panelclose').onclick=closePanel;panel.onclick=e=>{if(e.target===panel)closePanel()};
+  $('#cinemaexit').onclick=endCinema;$('#reloadbtn').onclick=reload;
   // Touch controls: virtual joystick + action buttons
   const stick=$('#stick'),knob=$('#stickknob');let stickId=null;
   const moveStick=e=>{const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
    const len=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,len/42);
    touchMove.x=dx/len*k;touchMove.y=-dy/len*k;
-   knob.style.transform='translate('+(touchMove.x*38)+'px,'+(-touchMove.y*38)+'px)'};
+   knob.style.transform='translate('+(touchMove.x*36)+'px,'+(-touchMove.y*36)+'px)'};
   const endStick=e=>{if(e.pointerId===stickId){stickId=null;touchMove.x=touchMove.y=0;knob.style.transform=''}};
   stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);stickId=e.pointerId;moveStick(e)});
   stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});
   stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
-  const tap=(id,fn)=>{const b=$(id);b.onclick=e=>{e.stopPropagation();b.blur();fn()}};
-  tap('#tb-jump',()=>{keys.add('Space');setTimeout(()=>keys.delete('Space'),260)});
-  tap('#tb-view',()=>{thirdPerson=!thirdPerson;say(thirdPerson?'第三人称视角':'第一人称视角',900);hints()});
+  const tap=(id,fn)=>{const b=$(id);if(!b)return;b.onclick=e=>{e.stopPropagation();b.blur();fn()}};
+  const hold=(id,down,up)=>{const b=$(id);if(!b)return;
+   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();down()});
+   b.addEventListener('pointerup',e=>{e.stopPropagation();up()});b.addEventListener('pointercancel',up)};
+  tap('#tb-jump',()=>{keys.add('Space');setTimeout(()=>keys.delete('Space'),280)});
+  tap('#tb-crouch',()=>{crouch=!crouch;say(crouch?'蹲伏 / 下降':'站起',700)});
+  tap('#tb-fly',toggleFlyMode);
+  tap('#tb-car',()=>{if(vehicle||cinema)exitVehicleOrCinema();else interact()});
+  tap('#tb-view',()=>setView(!thirdPerson));
   tap('#tb-build',toggleBuild);
   tap('#tb-place',()=>{if(!buildMode)toggleBuild();placeBlock()});
   tap('#tb-break',()=>{if(!buildMode)toggleBuild();breakBlock()});
-  tap('#tb-door',toggleDoor);
-  tap('#tb-tool',()=>selectTool((toolIndex+1)%toolNames.length));
-  tap('#tb-map',toggle);tap('#tb-chat',help);
+  tap('#tb-map',toggle);
+  hold('#nitrobtn',()=>{nitro=1},()=>{nitro=0});
+  hold('#firebtn',()=>{firing=true;fire()},()=>{firing=false});
   if(location.hash==='#test')window.trip=land;
-  fit();choose(0);hints();requestAnimationFrame(tick);
+  initNpcs();fit();choose(0);hints();requestAnimationFrame(tick);
 })();
